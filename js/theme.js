@@ -4,8 +4,8 @@
   var App = (window.App = window.App || {});
 
   var KEY = 'kasbuku.theme.v1';
-  var LIGHT_BG = '#fbfbfa';
-  var DARK_BG = '#121513';
+  var LIGHT_BG = '#f2f2f7';
+  var DARK_BG = '#000000';
 
   var CHOICES = [
     { value: 'light', label: 'Terang' },

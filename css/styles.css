@@ -1,46 +1,60 @@
 /* ============================================================
-   Buku Hutang — buku belanja dan hutang toko
-   Arah visual: lembar buku kas bergaris.
-   Kertas dingin, garis sebagai struktur, angka monospace rata
-   kanan, satu aksen hijau tinta, tanpa kartu berbayang.
+   Buku Hutang: buku belanja dan hutang toko
+   Arah visual: Apple Liquid Glass (iOS 26 / macOS 26 Tahoe).
+   Kaca hanya untuk lapisan fungsional (topbar, sidebar, tab bar,
+   FAB, sheet/modal, tooltip grafik). Konten memakai permukaan
+   solid ala grouped list iOS. Font sistem SF, angka tabular.
+   Dial: ENERGY 1 / RHYTHM 1 / MOTION 2.
    Semua warna lewat token. Kontras teks >= 4.5:1 (diukur).
    ============================================================ */
 
 :root {
   color-scheme: light;
 
-  --paper: #fbfbfa;
+  --paper: #f2f2f7;
   --surface: #ffffff;
-  --surface-sunk: #f2f4f0;
+  --surface-sunk: #ebebf0;
 
-  --ink: #1a211d;
-  --ink-soft: #4a554a;
-  --ink-muted: #686f66;
+  --ink: #1c1c1e;
+  --ink-soft: #48484a;
+  --ink-muted: #636366;
 
-  --rule: #d8dedb;
-  --rule-strong: #b9c2bc;
+  --rule: rgba(60, 60, 67, 0.16);
+  --rule-strong: rgba(60, 60, 67, 0.28);
+  --hairline: rgba(60, 60, 67, 0.12);
+  --hover: rgba(60, 60, 67, 0.06);
 
-  --leaf: #0f5c47;
-  --leaf-strong: #0b4525;
-  --leaf-soft: #e4efe9;
+  --leaf: #0a7157;
+  --leaf-strong: #07543f;
+  --leaf-soft: #e3f4ed;
 
-  --money-in: #0f5c47;
-  --money-out: #a8351f;
-  --money-out-soft: #f7e8e3;
-  --pay: #2f4c7d;
-  --pay-soft: #e8edf5;
+  --money-in: #0a7157;
+  --money-out: #c22f22;
+  --money-out-soft: #fceae8;
+  --pay: #0b5fc9;
+  --pay-soft: #e8f0fd;
 
-  --overlay: rgba(18, 22, 19, 0.45);
-  --sheen: rgba(255, 255, 255, 0.62);
+  --overlay: rgba(0, 0, 0, 0.24);
   --inverse: #ffffff;
 
-  --font-display: ui-serif, Georgia, "Times New Roman", serif;
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  --font-num: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --glass-bg: rgba(250, 250, 252, 0.72);
+  --glass-strong: rgba(255, 255, 255, 0.9);
+  --glass-border: rgba(255, 255, 255, 0.7);
+  --glass-shadow: 0 8px 30px -12px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
 
-  --r-block: 2px;
-  --r-control: 6px;
-  --r-overlay: 14px;
+  --toast-bg: rgba(30, 30, 32, 0.86);
+  --seg-active: #ffffff;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text",
+    "SF Pro Display", "Helvetica Neue", system-ui, sans-serif;
+  --font-display: var(--font-sans);
+  --font-num: var(--font-sans);
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+
+  --r-block: 22px;
+  --r-control: 12px;
+  --r-overlay: 28px;
   --r-round: 999px;
 
   --s-1: 4px;
@@ -52,12 +66,17 @@
   --s-8: 32px;
   --s-10: 40px;
 
-  --sidebar-w: 208px;
+  --sidebar-w: 232px;
   --measure: 960px;
 
-  --shadow-overlay: 0 24px 48px -24px rgba(18, 22, 19, 0.45);
-  --shadow-fab: 0 10px 20px -12px rgba(11, 69, 37, 0.55);
-  --focus: 0 0 0 3px rgba(15, 92, 71, 0.28);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.03),
+    0 8px 24px -16px rgba(0, 0, 0, 0.12);
+  --shadow-overlay: 0 24px 60px -20px rgba(0, 0, 0, 0.35),
+    0 0 0 0.5px rgba(0, 0, 0, 0.06);
+  --shadow-fab: 0 12px 28px -10px rgba(10, 113, 87, 0.5);
+
+  --focus: 0 0 0 4px rgba(10, 113, 87, 0.26);
+  --spring: cubic-bezier(0.34, 1.2, 0.64, 1);
 }
 
 /* Tema gelap dipakai bila dipilih di Pengaturan atau saat mengikuti
@@ -65,34 +84,47 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --paper: #121513;
-  --surface: #191d19;
-  --surface-sunk: #20251f;
+  --paper: #000000;
+  --surface: #1c1c1e;
+  --surface-sunk: #2c2c2e;
 
-  --ink: #ecefe9;
-  --ink-soft: #c3c9c1;
-  --ink-muted: #9aa29b;
+  --ink: #f5f5f7;
+  --ink-soft: #c7c7cc;
+  --ink-muted: #98989d;
 
-  --rule: #2a2f2b;
-  --rule-strong: #3d443e;
+  --rule: rgba(255, 255, 255, 0.14);
+  --rule-strong: rgba(255, 255, 255, 0.26);
+  --hairline: rgba(255, 255, 255, 0.1);
+  --hover: rgba(255, 255, 255, 0.07);
 
-  --leaf: #73c7a8;
-  --leaf-strong: #9adcc1;
-  --leaf-soft: #1c3229;
+  --leaf: #4cd98a;
+  --leaf-strong: #8be8b0;
+  --leaf-soft: #123322;
 
-  --money-in: #7fcbaa;
-  --money-out: #e7907a;
-  --money-out-soft: #2f1d19;
-  --pay: #9db8e6;
-  --pay-soft: #1d2531;
+  --money-in: #4cd98a;
+  --money-out: #ff7a6b;
+  --money-out-soft: #3a1c18;
+  --pay: #6aa9ff;
+  --pay-soft: #17263c;
 
-  --overlay: rgba(4, 6, 5, 0.62);
-  --sheen: rgba(255, 255, 255, 0.55);
-  --inverse: #121513;
+  --overlay: rgba(0, 0, 0, 0.6);
+  --inverse: #062015;
 
-  --shadow-overlay: 0 24px 48px -24px rgba(0, 0, 0, 0.85);
-  --shadow-fab: 0 10px 20px -12px rgba(0, 0, 0, 0.75);
-  --focus: 0 0 0 3px rgba(115, 199, 168, 0.4);
+  --glass-bg: rgba(28, 28, 30, 0.66);
+  --glass-strong: rgba(38, 38, 41, 0.9);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-shadow: 0 8px 30px -12px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+  --toast-bg: rgba(58, 58, 60, 0.9);
+  --seg-active: #48484a;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-overlay: 0 24px 60px -20px rgba(0, 0, 0, 0.9),
+    0 0 0 0.5px rgba(255, 255, 255, 0.08);
+  --shadow-fab: 0 12px 28px -10px rgba(76, 217, 138, 0.3);
+
+  --focus: 0 0 0 4px rgba(76, 217, 138, 0.34);
 }
 
 /* ---------- dasar ---------- */
@@ -114,9 +146,11 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-size: 15px;
-  line-height: 1.55;
+  line-height: 1.47;
+  letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
 }
 
 h1,
@@ -137,8 +171,24 @@ button {
 button,
 input,
 select,
-a {
+textarea,
+a,
+[role='button'],
+label[for] {
   outline: none;
+  cursor: pointer;
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+input,
+textarea {
+  cursor: text;
 }
 
 :focus-visible {
@@ -182,6 +232,33 @@ svg.ic {
   font-variant-numeric: tabular-nums;
 }
 
+/* ---------- indikator sinkronisasi tipis di atas layar ---------- */
+
+body.is-syncing::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  z-index: 120;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--leaf), transparent);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  animation: sync-slide 1.1s ease-in-out infinite;
+}
+
+@keyframes sync-slide {
+  from {
+    background-position: -45% 0;
+  }
+
+  to {
+    background-position: 145% 0;
+  }
+}
+
 /* ---------- kerangka ---------- */
 
 .app {
@@ -192,8 +269,10 @@ svg.ic {
 .sidebar {
   width: var(--sidebar-w);
   flex: 0 0 var(--sidebar-w);
-  background: var(--surface);
-  border-right: 1px solid var(--rule);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border-right: 0.5px solid var(--hairline);
   padding: var(--s-5) var(--s-3) var(--s-4);
   display: flex;
   flex-direction: column;
@@ -212,14 +291,15 @@ svg.ic {
 
 .brand-name {
   font-family: var(--font-display);
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
 }
 
 .nav {
   display: flex;
   flex-direction: column;
+  gap: 2px;
 }
 
 .nav-item,
@@ -227,9 +307,9 @@ svg.ic {
   display: flex;
   align-items: center;
   gap: var(--s-3);
-  padding: 9px var(--s-2);
+  padding: 9px 10px;
   border: 0;
-  border-left: 3px solid transparent;
+  border-radius: 11px;
   background: none;
   cursor: pointer;
   width: 100%;
@@ -237,15 +317,17 @@ svg.ic {
   color: var(--ink-soft);
   font-size: 14px;
   font-weight: 500;
-  transition: color 0.12s linear, border-color 0.12s linear;
+  transition: color 0.2s linear, background-color 0.2s linear,
+    transform 0.25s var(--spring);
 }
 
 .nav-item:hover {
   color: var(--ink);
+  background: var(--hover);
 }
 
 .nav-item:active {
-  color: var(--ink);
+  transform: scale(0.97);
 }
 
 .nav-item:focus-visible {
@@ -253,9 +335,9 @@ svg.ic {
 }
 
 .nav-item.active {
-  color: var(--ink);
+  color: var(--leaf-strong);
   font-weight: 600;
-  border-left-color: var(--leaf);
+  background: var(--leaf-soft);
 }
 
 .nav-icon {
@@ -265,7 +347,7 @@ svg.ic {
 }
 
 .nav-item.active .nav-icon {
-  color: var(--leaf);
+  color: var(--leaf-strong);
 }
 
 .nav-label {
@@ -291,8 +373,11 @@ svg.ic {
   justify-content: space-between;
   gap: var(--s-4);
   padding: var(--s-3) var(--s-6);
-  background: var(--paper);
-  border-bottom: 1px solid var(--rule);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border-bottom: 0.5px solid var(--hairline);
+  box-shadow: inset 0 1px 0 var(--glass-border);
 }
 
 .topbar-left {
@@ -306,6 +391,7 @@ svg.ic {
   font-family: var(--font-display);
   font-size: 16px;
   font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 .clock {
@@ -314,13 +400,11 @@ svg.ic {
 }
 
 .clock-date {
-  font-family: var(--font-num);
   font-size: 12px;
   color: var(--ink-soft);
 }
 
 .clock-time {
-  font-family: var(--font-num);
   font-size: 12px;
   color: var(--ink-muted);
   font-variant-numeric: tabular-nums;
@@ -341,22 +425,20 @@ svg.ic {
   justify-content: space-between;
   gap: var(--s-4);
   margin-bottom: var(--s-5);
-  padding-bottom: var(--s-3);
-  border-bottom: 1px solid var(--rule-strong);
   flex-wrap: wrap;
 }
 
 .page-head h1 {
   font-family: var(--font-display);
-  font-size: clamp(24px, 2.6vw, 30px);
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.15;
+  font-size: clamp(28px, 3.2vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
 }
 
 .page-head .sub {
   color: var(--ink-muted);
-  font-size: 13px;
+  font-size: 14px;
   margin-top: 2px;
 }
 
@@ -372,26 +454,25 @@ svg.ic {
   align-items: center;
   justify-content: center;
   gap: var(--s-2);
-  border-radius: var(--r-control);
+  border-radius: var(--r-round);
   border: 1px solid var(--rule-strong);
-  padding: 8px var(--s-3);
-  font-size: 13.5px;
-  font-weight: 550;
+  padding: 9px 16px;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
   background: var(--surface);
   color: var(--ink);
-  transition: background-color 0.12s linear, border-color 0.12s linear,
-    color 0.12s linear;
+  transition: background-color 0.2s linear, border-color 0.2s linear,
+    color 0.2s linear, transform 0.25s var(--spring), opacity 0.2s linear;
   white-space: nowrap;
 }
 
 .btn:hover {
   background: var(--surface-sunk);
-  border-color: var(--ink-muted);
 }
 
 .btn:active {
-  background: var(--rule);
+  transform: scale(0.96);
 }
 
 .btn:focus-visible {
@@ -400,53 +481,48 @@ svg.ic {
 
 .btn[disabled] {
   opacity: 0.45;
-  cursor: default;
+  cursor: not-allowed;
   transform: none;
 }
 
 .btn-primary {
   background: var(--leaf);
-  border-color: var(--leaf);
+  border-color: transparent;
   color: var(--inverse);
+  box-shadow: 0 6px 16px -8px rgba(10, 113, 87, 0.5);
 }
 
 .btn-primary:hover {
   background: var(--leaf-strong);
-  border-color: var(--leaf-strong);
   color: var(--inverse);
 }
 
-.btn-primary:active {
-  background: var(--leaf-strong);
-}
-
 .btn-ghost {
-  background: var(--surface);
-  border-color: var(--rule-strong);
+  background: transparent;
+  border-color: var(--rule);
   color: var(--ink-soft);
 }
 
 .btn-ghost:hover {
   color: var(--ink);
-  background: var(--surface-sunk);
+  background: var(--hover);
 }
 
 .btn-danger {
   background: var(--money-out);
-  border-color: var(--money-out);
+  border-color: transparent;
   color: var(--inverse);
 }
 
 .btn-danger:hover {
   background: var(--money-out);
-  border-color: var(--money-out);
-  opacity: 0.88;
   color: var(--inverse);
+  opacity: 0.88;
 }
 
 .btn-sm {
-  padding: 5px 9px;
-  font-size: 12.5px;
+  padding: 6px 12px;
+  font-size: 13px;
 }
 
 .text-btn {
@@ -459,36 +535,40 @@ svg.ic {
   cursor: pointer;
   text-align: left;
   width: fit-content;
-  border-bottom: 1px solid transparent;
+  transition: opacity 0.2s linear;
 }
 
 .text-btn:hover {
-  border-bottom-color: var(--leaf);
+  opacity: 0.72;
 }
 
 .text-btn:focus-visible {
   box-shadow: var(--focus);
+  border-radius: 4px;
 }
 
 .icon-btn {
   border: 0;
   background: none;
-  padding: 6px;
-  border-radius: var(--r-control);
+  padding: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-round);
   cursor: pointer;
   color: var(--ink-muted);
   display: grid;
   place-items: center;
-  transition: color 0.12s linear, background-color 0.12s linear;
+  transition: color 0.2s linear, background-color 0.2s linear,
+    transform 0.25s var(--spring);
 }
 
 .icon-btn:hover {
   color: var(--ink);
-  background: var(--surface-sunk);
+  background: var(--hover);
 }
 
 .icon-btn:active {
-  background: var(--rule);
+  transform: scale(0.92);
 }
 
 .icon-btn:focus-visible {
@@ -503,7 +583,7 @@ svg.ic {
   bottom: var(--s-6);
   width: 58px;
   height: 58px;
-  border: 1px solid var(--leaf-strong);
+  border: 0.5px solid var(--glass-border);
   border-radius: var(--r-round);
   background: var(--leaf);
   color: var(--inverse);
@@ -511,23 +591,24 @@ svg.ic {
   place-items: center;
   cursor: pointer;
   z-index: 40;
-  box-shadow: var(--shadow-fab);
-  transition: background-color 0.12s linear, transform 0.12s linear,
-    opacity 0.18s linear;
+  box-shadow: var(--shadow-fab), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: background-color 0.2s linear, transform 0.3s var(--spring),
+    opacity 0.2s linear;
 }
 
 .fab.is-hidden {
   opacity: 0;
-  transform: translateY(10px);
+  transform: translateY(16px) scale(0.9);
   pointer-events: none;
 }
 
 .fab:hover {
   background: var(--leaf-strong);
+  transform: scale(1.05);
 }
 
 .fab:active {
-  transform: translateY(1px);
+  transform: scale(0.94);
 }
 
 .fab:focus-visible {
@@ -535,25 +616,26 @@ svg.ic {
 }
 
 .fab[disabled],
-.fab[aria-disabled="true"] {
+.fab[aria-disabled='true'] {
   opacity: 0.5;
-  cursor: default;
+  cursor: not-allowed;
 }
 
 /* ---------- kartu / lembar ---------- */
 
 .card {
   background: var(--surface);
-  border: 1px solid var(--rule);
+  border: 0.5px solid var(--rule);
   border-radius: var(--r-block);
   padding: var(--s-5);
+  box-shadow: var(--shadow-card);
 }
 
 .card h2 {
   font-family: var(--font-display);
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .card-head {
@@ -561,32 +643,23 @@ svg.ic {
   align-items: center;
   justify-content: space-between;
   gap: var(--s-3);
-  margin-bottom: var(--s-4);
-  padding-bottom: var(--s-3);
-  border-bottom: 1px solid var(--rule);
+  margin-bottom: var(--s-3);
   flex-wrap: wrap;
 }
 
 .tag {
   font-size: 12px;
   font-weight: 600;
-  padding: 2px 8px;
-  border-radius: var(--r-control);
+  padding: 4px 10px;
+  border-radius: var(--r-round);
   background: var(--leaf-soft);
-  border: 1px solid var(--leaf);
   color: var(--leaf-strong);
 }
 
 /* ---------- ringkasan beranda ---------- */
 
-
-
 .chart-card {
   margin-bottom: var(--s-4);
-}
-
-.chart {
-  display: block;
 }
 
 .chart-note {
@@ -597,8 +670,9 @@ svg.ic {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-3) var(--s-5);
-  padding-bottom: var(--s-4);
-  border-bottom: 1px solid var(--rule);
+  padding: var(--s-3) var(--s-4);
+  background: var(--surface-sunk);
+  border-radius: 14px;
   margin-bottom: var(--s-3);
 }
 
@@ -610,9 +684,9 @@ svg.ic {
 
 .chart-summary strong {
   font-family: var(--font-num);
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -636,7 +710,7 @@ svg.ic {
 .chart-wrap:focus-visible {
   outline: 2px solid var(--leaf);
   outline-offset: 4px;
-  border-radius: 6px;
+  border-radius: 10px;
 }
 
 .chart-svg {
@@ -654,8 +728,8 @@ svg.ic {
 
 .chart-axis-label {
   fill: var(--ink-muted);
-  font-family: var(--font-num);
-  font-size: 10px;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -665,7 +739,7 @@ svg.ic {
 
 .chart-fill-a {
   stop-color: var(--money-out);
-  stop-opacity: 0.22;
+  stop-opacity: 0.2;
 }
 
 .chart-fill-b {
@@ -676,7 +750,7 @@ svg.ic {
 .chart-line {
   fill: none;
   stroke: var(--money-out);
-  stroke-width: 2;
+  stroke-width: 2.5;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
@@ -690,18 +764,20 @@ svg.ic {
 .chart-dot {
   fill: var(--surface);
   stroke: var(--money-out);
-  stroke-width: 2;
+  stroke-width: 2.5;
 }
 
 .chart-tip {
   position: absolute;
   z-index: 5;
   min-width: 124px;
-  padding: 8px 10px;
-  background: var(--surface);
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--r-control);
-  box-shadow: var(--shadow-md);
+  padding: 8px 12px;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 0.5px solid var(--glass-border);
+  border-radius: 14px;
+  box-shadow: var(--glass-shadow);
   transform: translate(-50%, -100%);
   pointer-events: none;
   text-align: center;
@@ -724,7 +800,7 @@ svg.ic {
   margin: 1px 0;
   font-family: var(--font-num);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
@@ -761,11 +837,11 @@ svg.ic {
 
 .stat-value {
   font-family: var(--font-num);
-  font-size: clamp(19px, 2vw, 23px);
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-size: clamp(20px, 2.1vw, 25px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
   font-variant-numeric: tabular-nums;
-  line-height: 1.25;
+  line-height: 1.2;
 }
 
 .stat-meta {
@@ -774,7 +850,8 @@ svg.ic {
 }
 
 .stat-highlight {
-  border-color: var(--rule-strong);
+  background: var(--leaf-soft);
+  border-color: transparent;
 }
 
 .grid-2 {
@@ -805,7 +882,7 @@ svg.ic {
   flex-direction: column;
   gap: 2px;
   padding-left: var(--s-4);
-  border-left: 1px solid var(--rule);
+  border-left: 0.5px solid var(--rule);
 }
 
 .debt-grid > div:first-child {
@@ -820,18 +897,27 @@ svg.ic {
 
 .kpi-value {
   font-family: var(--font-num);
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 600;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 
-.kpi-highlight .kpi-value {
-  color: var(--money-out);
+.debt-main {
+  padding-bottom: var(--s-3);
+  border-bottom: 0.5px solid var(--rule);
+  margin-bottom: var(--s-3);
 }
 
-.kpi-highlight .kpi-value.pos {
-  color: var(--money-in);
+.debt-remaining {
+  display: block;
+  font-family: var(--font-num);
+  font-size: clamp(32px, 6vw, 44px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
 }
 
 .month-line {
@@ -842,41 +928,17 @@ svg.ic {
 /* ---------- progres ---------- */
 
 .bar-track {
-  height: 10px;
+  height: 8px;
   background: var(--surface-sunk);
   border-radius: var(--r-round);
   overflow: hidden;
 }
 
 .bar-fill {
-  position: relative;
   display: block;
   height: 100%;
   border-radius: inherit;
   background-color: var(--leaf);
-  /* Kilau bergerak pelan supaya jelas ini progress bar, bukan garis biasa.
-     Digambar sebagai latar elemennya sendiri, bukan lewat ::after, supaya
-     tidak terpotong oleh overflow dan tetap berjalan di Safari. */
-  background-image: linear-gradient(
-    105deg,
-    transparent 42%,
-    var(--sheen) 50%,
-    transparent 58%
-  );
-  background-size: 250% 100%;
-  background-repeat: no-repeat;
-  animation: bar-shimmer 1.8s linear infinite;
-  transition: width 0.2s linear;
-}
-
-@keyframes bar-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-
-  to {
-    background-position: -100% 0;
-  }
 }
 
 .bar-fill.good {
@@ -896,7 +958,7 @@ svg.ic {
 .mini-row,
 .goal-row {
   padding-block: var(--s-3);
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 0.5px solid var(--rule);
 }
 
 .mini-row:last-child,
@@ -909,14 +971,14 @@ svg.ic {
   display: flex;
   justify-content: space-between;
   gap: var(--s-3);
-  font-size: 13.5px;
-  font-weight: 550;
+  font-size: 14px;
+  font-weight: 600;
   margin-bottom: var(--s-1);
 }
 
 .mini-head .muted {
   font-family: var(--font-num);
-  font-weight: 450;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
@@ -945,22 +1007,24 @@ svg.ic {
 
 .search-icon {
   position: absolute;
-  left: 10px;
+  left: 12px;
   top: 50%;
   transform: translateY(-50%);
   color: var(--ink-muted);
+  pointer-events: none;
 }
 
 .search input {
   width: 100%;
-  border: 1px solid var(--rule-strong);
+  border: 1px solid transparent;
   border-radius: var(--r-control);
-  padding: 9px 12px 9px 32px;
+  padding: 10px 12px 10px 36px;
   font: inherit;
   font-size: 14px;
-  background: var(--surface);
+  background: var(--surface-sunk);
   color: var(--ink);
-  transition: border-color 0.12s linear;
+  transition: background-color 0.2s linear, border-color 0.2s linear,
+    box-shadow 0.2s linear;
 }
 
 .search input::placeholder {
@@ -968,10 +1032,11 @@ svg.ic {
 }
 
 .search input:hover {
-  border-color: var(--ink-soft);
+  border-color: var(--rule-strong);
 }
 
 .search input:focus-visible {
+  background: var(--surface);
   border-color: var(--leaf);
   box-shadow: var(--focus);
 }
@@ -985,11 +1050,12 @@ svg.ic {
 .input {
   border: 1px solid var(--rule-strong);
   border-radius: var(--r-control);
-  padding: 8px 10px;
+  padding: 9px 12px;
   font: inherit;
   font-size: 13.5px;
   background: var(--surface);
   color: var(--ink);
+  transition: border-color 0.2s linear, box-shadow 0.2s linear;
 }
 
 .input:hover {
@@ -1003,28 +1069,31 @@ svg.ic {
 
 .chips {
   display: flex;
-  gap: var(--s-4);
+  gap: var(--s-2);
   margin-bottom: var(--s-3);
   flex-wrap: wrap;
-  border-bottom: 1px solid var(--rule);
 }
 
 .chip {
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: none;
-  border-radius: 0;
-  padding: 6px 0;
-  margin-bottom: -1px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  border-radius: var(--r-round);
+  padding: 7px 14px;
   font-size: 13.5px;
   font-weight: 500;
   cursor: pointer;
-  color: var(--ink-muted);
-  transition: color 0.12s linear, border-color 0.12s linear;
+  color: var(--ink-soft);
+  transition: color 0.2s linear, background-color 0.2s linear,
+    border-color 0.2s linear, transform 0.25s var(--spring);
 }
 
 .chip:hover {
   color: var(--ink);
+  background: var(--surface-sunk);
+}
+
+.chip:active {
+  transform: scale(0.96);
 }
 
 .chip:focus-visible {
@@ -1032,9 +1101,10 @@ svg.ic {
 }
 
 .chip.active {
-  color: var(--ink);
+  background: var(--leaf);
+  border-color: transparent;
+  color: var(--inverse);
   font-weight: 600;
-  border-bottom-color: var(--leaf);
 }
 
 .custom-range {
@@ -1051,13 +1121,14 @@ svg.ic {
 
 .summary-line {
   display: flex;
-  gap: var(--s-5);
+  gap: var(--s-4);
   flex-wrap: wrap;
-  padding: var(--s-3) 0;
-  border-bottom: 1px solid var(--rule);
+  padding: 10px 14px;
+  margin-bottom: var(--s-3);
+  background: var(--surface-sunk);
+  border-radius: 14px;
   font-size: 13px;
   color: var(--ink-muted);
-  font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1080,23 +1151,31 @@ svg.ic {
   width: 100%;
   text-align: left;
   border: 0;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 0.5px solid var(--rule);
   background: none;
   padding: var(--s-3) var(--s-2);
   cursor: pointer;
-  transition: background-color 0.12s linear;
+  border-radius: 0;
+  transition: background-color 0.18s linear, transform 0.25s var(--spring);
+}
+
+.tx-row:first-child {
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
 }
 
 .tx-row:last-child {
   border-bottom: 0;
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
 }
 
 .tx-row:hover {
-  background: var(--surface-sunk);
+  background: var(--hover);
 }
 
 .tx-row:active {
-  background: var(--rule);
+  background: var(--surface-sunk);
 }
 
 .tx-row:focus-visible {
@@ -1104,23 +1183,28 @@ svg.ic {
 }
 
 .tx-icon {
-  width: 26px;
-  height: 26px;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
   display: grid;
   place-items: center;
   flex: none;
+  background: var(--surface-sunk);
   color: var(--ink-muted);
 }
 
 .tx-icon.in {
+  background: var(--leaf-soft);
   color: var(--money-in);
 }
 
 .tx-icon.out {
+  background: var(--money-out-soft);
   color: var(--money-out);
 }
 
 .tx-icon.pay {
+  background: var(--pay-soft);
   color: var(--pay);
 }
 
@@ -1138,21 +1222,20 @@ svg.ic {
 }
 
 .tx-title {
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 550;
 }
 
 .tx-sub {
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--ink-muted);
-  font-family: var(--font-num);
 }
 
 .tx-amount {
   font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 14.5px;
   white-space: nowrap;
 }
 
@@ -1163,18 +1246,16 @@ svg.ic {
 .type-badge {
   display: inline-block;
   margin-left: 6px;
-  padding: 0 5px;
-  border: 1px solid var(--money-out);
-  border-radius: var(--r-block);
+  padding: 1px 8px;
+  border-radius: var(--r-round);
   background: var(--money-out-soft);
   color: var(--money-out);
   font-size: 10.5px;
   font-weight: 600;
-  vertical-align: 1px;
+  vertical-align: 1.5px;
 }
 
 .type-badge.pay {
-  border-color: var(--pay);
   background: var(--pay-soft);
   color: var(--pay);
 }
@@ -1188,14 +1269,13 @@ svg.ic {
   gap: var(--s-3);
   flex-wrap: wrap;
   padding-top: var(--s-4);
-  border-top: 1px solid var(--rule-strong);
+  border-top: 0.5px solid var(--rule);
   margin-top: var(--s-4);
 }
 
 .pager-info {
   font-size: 13px;
   color: var(--ink-muted);
-  font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1208,7 +1288,7 @@ svg.ic {
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .table th {
@@ -1217,7 +1297,7 @@ svg.ic {
   color: var(--ink-muted);
   font-weight: 600;
   padding: var(--s-2) 0;
-  border-bottom: 1px solid var(--rule-strong);
+  border-bottom: 0.5px solid var(--rule-strong);
 }
 
 .table th.num {
@@ -1225,14 +1305,9 @@ svg.ic {
 }
 
 .table td {
-  padding: var(--s-2) 0;
-  border-bottom: 1px solid var(--rule);
-  font-family: var(--font-num);
+  padding: 10px 0;
+  border-bottom: 0.5px solid var(--rule);
   font-variant-numeric: tabular-nums;
-}
-
-.table td:first-child {
-  font-family: var(--font-sans);
 }
 
 .table tr:last-child td {
@@ -1244,6 +1319,7 @@ svg.ic {
 .empty {
   padding: var(--s-8) var(--s-4);
   border: 1px solid var(--rule);
+  border-radius: 16px;
   background: var(--surface-sunk);
   text-align: center;
 }
@@ -1260,7 +1336,7 @@ svg.ic {
 }
 
 .empty-title {
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -1293,13 +1369,13 @@ svg.ic {
   box-sizing: border-box;
   border: 1px solid var(--rule-strong);
   border-radius: var(--r-control);
-  padding: 10px var(--s-3);
+  padding: 10px 12px;
   background: var(--surface);
   color: var(--ink);
   font-size: 16px;
   line-height: 1.3;
   pointer-events: none;
-  transition: border-color 0.12s linear;
+  transition: border-color 0.2s linear, box-shadow 0.2s linear;
 }
 
 .date-wrap:hover .date-text {
@@ -1346,7 +1422,7 @@ svg.ic {
 }
 
 .field label {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--ink-soft);
 }
@@ -1355,13 +1431,13 @@ svg.ic {
 .field select {
   border: 1px solid var(--rule-strong);
   border-radius: var(--r-control);
-  padding: 10px 12px;
+  padding: 11px 12px;
   font: inherit;
-  font-size: 14px;
+  font-size: 15px;
   background: var(--surface);
   width: 100%;
   color: var(--ink);
-  transition: border-color 0.12s linear;
+  transition: border-color 0.2s linear, box-shadow 0.2s linear;
 }
 
 .field input::placeholder {
@@ -1381,31 +1457,32 @@ svg.ic {
 
 .segmented {
   display: flex;
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--r-control);
-  overflow: hidden;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 13px;
+  background: var(--surface-sunk);
 }
 
 .seg {
   flex: 1;
   border: 0;
-  border-right: 1px solid var(--rule);
-  background: var(--surface);
-  padding: 9px 6px;
+  background: none;
+  padding: 8px 8px;
+  border-radius: 10px;
   font-size: 13.5px;
-  font-weight: 550;
+  font-weight: 600;
   color: var(--ink-soft);
   cursor: pointer;
-  transition: background-color 0.12s linear, color 0.12s linear;
-}
-
-.seg:last-child {
-  border-right: 0;
+  transition: background-color 0.25s linear, color 0.2s linear,
+    transform 0.25s var(--spring), box-shadow 0.2s linear;
 }
 
 .seg:hover {
-  background: var(--surface-sunk);
   color: var(--ink);
+}
+
+.seg:active {
+  transform: scale(0.97);
 }
 
 .seg:focus-visible {
@@ -1413,8 +1490,9 @@ svg.ic {
 }
 
 .seg.active {
-  background: var(--leaf);
-  color: var(--inverse);
+  background: var(--seg-active);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14), 0 1px 1px rgba(0, 0, 0, 0.06);
 }
 
 .amount-input {
@@ -1422,9 +1500,10 @@ svg.ic {
   align-items: center;
   gap: var(--s-2);
   border: 1px solid var(--rule-strong);
-  border-radius: var(--r-control);
+  border-radius: 14px;
   padding: var(--s-2) var(--s-3);
   background: var(--surface);
+  transition: border-color 0.2s linear, box-shadow 0.2s linear;
 }
 
 .amount-input:focus-within {
@@ -1433,8 +1512,8 @@ svg.ic {
 }
 
 .amount-input span {
-  font-family: var(--font-num);
-  font-size: 15px;
+  font-size: 17px;
+  font-weight: 500;
   color: var(--ink-muted);
 }
 
@@ -1443,21 +1522,25 @@ svg.ic {
   background: none;
   padding: var(--s-1) 0;
   font-family: var(--font-num);
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
   font-variant-numeric: tabular-nums;
   width: 100%;
   color: var(--ink);
+}
+
+.amount-input input:focus-visible {
+  outline: none;
 }
 
 .hint {
   font-size: 12.5px;
   color: var(--ink-muted);
   background: var(--surface-sunk);
-  border-left: 2px solid var(--rule-strong);
-  padding: 8px 10px;
-  line-height: 1.55;
+  border-radius: 12px;
+  padding: 9px 12px;
+  line-height: 1.5;
 }
 
 .hint:empty {
@@ -1479,19 +1562,20 @@ svg.ic {
   text-align: left;
   border: 1px solid var(--rule);
   background: var(--surface);
-  border-radius: var(--r-control);
+  border-radius: 16px;
   padding: var(--s-4);
   cursor: pointer;
-  transition: background-color 0.12s linear, border-color 0.12s linear;
+  transition: background-color 0.2s linear, border-color 0.2s linear,
+    transform 0.25s var(--spring);
 }
 
 .choose-item:hover {
-  background: var(--surface-sunk);
+  background: var(--hover);
   border-color: var(--rule-strong);
 }
 
 .choose-item:active {
-  background: var(--rule);
+  transform: scale(0.98);
 }
 
 .choose-item:focus-visible {
@@ -1499,9 +1583,9 @@ svg.ic {
 }
 
 .choose-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: var(--r-block);
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   display: grid;
   place-items: center;
   flex: none;
@@ -1538,28 +1622,56 @@ svg.ic {
   color: var(--ink-muted);
 }
 
-/* ---------- modal ---------- */
+/* ---------- modal / sheet ---------- */
 
 .modal-backdrop {
   position: fixed;
   inset: 0;
   background: var(--overlay);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
   display: grid;
   place-items: center;
   padding: var(--s-4);
   z-index: 60;
+  animation: backdrop-in 0.25s ease-out;
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 .modal {
-  background: var(--surface);
-  border: 1px solid var(--rule);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  backdrop-filter: blur(32px) saturate(180%);
+  border: 0.5px solid var(--glass-border);
   border-radius: var(--r-overlay);
   width: 100%;
-  max-width: 460px;
-  max-height: 92vh;
+  max-width: 480px;
+  max-height: 90vh;
   display: flex;
   flex-direction: column;
   box-shadow: var(--shadow-overlay);
+  animation: modal-in 0.4s var(--spring);
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .modal-head {
@@ -1572,14 +1684,15 @@ svg.ic {
 
 .modal-head h2 {
   font-family: var(--font-display);
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .modal-body {
   padding: 0 var(--s-5);
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .modal-foot {
@@ -1591,10 +1704,10 @@ svg.ic {
 }
 
 .confirm-text {
-  font-size: 14px;
+  font-size: 14.5px;
   color: var(--ink-soft);
   padding: var(--s-2) 0 var(--s-3);
-  line-height: 1.55;
+  line-height: 1.5;
   max-width: 52ch;
 }
 
@@ -1607,24 +1720,41 @@ svg.ic {
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: var(--s-2);
   z-index: 80;
   pointer-events: none;
 }
 
 .toast {
-  background: var(--ink);
-  color: var(--inverse);
+  background: var(--toast-bg);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  color: #ffffff;
   font-size: 13.5px;
-  padding: 9px var(--s-4);
-  border-radius: var(--r-control);
+  font-weight: 500;
+  padding: 10px 18px;
+  border-radius: var(--r-round);
   box-shadow: var(--shadow-overlay);
-  transition: opacity 0.25s linear, transform 0.25s linear;
+  transition: opacity 0.25s linear, transform 0.3s var(--spring);
+  animation: toast-in 0.35s var(--spring);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .toast-out {
   opacity: 0;
-  transform: translateY(4px);
+  transform: translateY(6px) scale(0.96);
 }
 
 /* ---------- pengaturan ---------- */
@@ -1640,7 +1770,7 @@ svg.ic {
   justify-content: space-between;
   gap: var(--s-3);
   padding: var(--s-3) 0;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 0.5px solid var(--rule);
   flex-wrap: wrap;
 }
 
@@ -1657,7 +1787,7 @@ svg.ic {
 }
 
 .setting-title {
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 600;
 }
 
@@ -1668,19 +1798,24 @@ svg.ic {
 }
 
 .acc-icon {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
   display: grid;
   place-items: center;
   flex: none;
-  color: var(--ink-muted);
+  background: var(--leaf-soft);
+  color: var(--leaf-strong);
 }
 
 .note-box {
   font-size: 12.5px;
   color: var(--ink-muted);
-  line-height: 1.65;
+  line-height: 1.6;
   max-width: 68ch;
+  background: var(--surface-sunk);
+  border-radius: 14px;
+  padding: 10px 14px;
 }
 
 .setup-steps {
@@ -1697,13 +1832,15 @@ svg.ic {
 
 .setup-step > span {
   flex: none;
-  width: 22px;
-  height: 22px;
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--r-block);
-  color: var(--ink-soft);
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: var(--r-round);
+  background: var(--leaf-soft);
+  color: var(--leaf-strong);
   font-family: var(--font-num);
   font-size: 12px;
+  font-weight: 600;
   display: grid;
   place-items: center;
 }
@@ -1713,12 +1850,11 @@ svg.ic {
 }
 
 code {
-  font-family: var(--font-num);
+  font-family: var(--font-mono);
   font-size: 0.92em;
   background: var(--surface-sunk);
-  border: 1px solid var(--rule);
-  border-radius: 3px;
-  padding: 1px 4px;
+  border-radius: 6px;
+  padding: 1px 5px;
   color: var(--ink-soft);
 }
 
@@ -1741,6 +1877,25 @@ code {
   color: var(--money-out);
 }
 
+.sync-line.loading {
+  color: var(--ink-soft);
+}
+
+.sync-line.loading .ic {
+  animation: sync-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes sync-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.35;
+  }
+}
+
 /* ---------- layar masuk ---------- */
 
 .auth-page {
@@ -1755,9 +1910,10 @@ code {
   width: 100%;
   max-width: 400px;
   background: var(--surface);
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--r-block);
+  border: 0.5px solid var(--rule);
+  border-radius: var(--r-overlay);
   padding: var(--s-6);
+  box-shadow: var(--shadow-card);
 }
 
 .auth-brand {
@@ -1766,17 +1922,18 @@ code {
   gap: var(--s-2);
   margin-bottom: var(--s-5);
   padding-bottom: var(--s-3);
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 0.5px solid var(--rule);
 }
 
 .auth-brand-name {
   font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 600;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
 }
 
 .auth-brand-sub {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--ink-muted);
 }
 
@@ -1788,15 +1945,21 @@ code {
 
 .auth-title {
   font-family: var(--font-display);
-  font-size: 26px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
 }
 
 .auth-sub {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--ink-muted);
-  line-height: 1.55;
+  line-height: 1.5;
+  margin-top: calc(-1 * var(--s-2));
+}
+
+.auth-row {
+  display: flex;
+  justify-content: flex-end;
   margin-top: calc(-1 * var(--s-2));
 }
 
@@ -1807,21 +1970,22 @@ code {
 }
 
 .big-label {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--ink-soft);
 }
 
 .big-field input {
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--r-control);
-  padding: 11px var(--s-3);
+  border: 1px solid transparent;
+  border-radius: 14px;
+  padding: 13px 14px;
   font: inherit;
   font-size: 16px;
-  background: var(--surface);
+  background: var(--surface-sunk);
   color: var(--ink);
   width: 100%;
-  transition: border-color 0.12s linear;
+  transition: background-color 0.2s linear, border-color 0.2s linear,
+    box-shadow 0.2s linear;
 }
 
 .big-field input::placeholder {
@@ -1829,10 +1993,11 @@ code {
 }
 
 .big-field input:hover {
-  border-color: var(--ink-soft);
+  border-color: var(--rule-strong);
 }
 
 .big-field input:focus-visible {
+  background: var(--surface);
   border-color: var(--leaf);
   box-shadow: var(--focus);
 }
@@ -1842,24 +2007,24 @@ code {
   align-items: center;
   justify-content: center;
   gap: var(--s-2);
-  border-radius: var(--r-control);
+  border-radius: var(--r-round);
   border: 1px solid var(--rule-strong);
   background: var(--surface);
   color: var(--ink);
-  padding: 12px var(--s-4);
+  padding: 13px 20px;
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.12s linear, border-color 0.12s linear;
+  transition: background-color 0.2s linear, border-color 0.2s linear,
+    transform 0.25s var(--spring), opacity 0.2s linear;
 }
 
 .big-btn:hover {
   background: var(--surface-sunk);
-  border-color: var(--ink-soft);
 }
 
 .big-btn:active {
-  background: var(--rule);
+  transform: scale(0.98);
 }
 
 .big-btn:focus-visible {
@@ -1868,63 +2033,67 @@ code {
 
 .big-btn.primary {
   background: var(--leaf);
-  border-color: var(--leaf);
+  border-color: transparent;
   color: var(--inverse);
+  box-shadow: 0 6px 16px -8px rgba(10, 113, 87, 0.5);
 }
 
 .big-btn.primary:hover {
   background: var(--leaf-strong);
-  border-color: var(--leaf-strong);
+  color: var(--inverse);
 }
 
 .big-btn[disabled] {
   opacity: 0.5;
-  cursor: default;
+  cursor: not-allowed;
 }
 
 .auth-notice {
   font-size: 13px;
   line-height: 1.5;
-  padding: 8px 10px;
+  padding: 10px 12px;
   margin-bottom: var(--s-4);
+  border-radius: 12px;
   background: var(--surface-sunk);
   color: var(--ink-soft);
-  border-left: 2px solid var(--rule-strong);
 }
 
 .auth-notice.error {
   background: var(--money-out-soft);
-  border-left-color: var(--money-out);
   color: var(--money-out);
 }
 
 .auth-notice.ok {
   background: var(--leaf-soft);
-  border-left-color: var(--money-in);
   color: var(--money-in);
 }
 
 .auth-help {
   margin-top: var(--s-5);
   padding-top: var(--s-3);
-  border-top: 1px solid var(--rule);
+  border-top: 0.5px solid var(--rule);
   font-size: 12.5px;
   color: var(--ink-muted);
   text-align: center;
   line-height: 1.5;
 }
 
-/* ---------- tabbar ---------- */
+/* ---------- tabbar (kaca mengambang) ---------- */
 
 .tabbar {
   display: none;
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: var(--surface);
-  border-top: 1px solid var(--rule);
-  padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+  left: var(--s-3);
+  right: var(--s-3);
+  bottom: calc(var(--s-3) + env(safe-area-inset-bottom));
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 0.5px solid var(--glass-border);
+  border-radius: var(--r-round);
+  box-shadow: var(--glass-shadow);
+  padding: 4px 6px;
+  gap: 2px;
   z-index: 30;
 }
 
@@ -1934,11 +2103,15 @@ code {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: var(--s-2) 2px;
+  min-height: 52px;
+  padding: 6px 2px;
   font-size: 10.5px;
+  font-weight: 500;
   color: var(--ink-muted);
   border: 0;
-  border-top: 2px solid transparent;
+  border-radius: var(--r-round);
+  transition: color 0.2s linear, background-color 0.25s linear,
+    transform 0.25s var(--spring);
 }
 
 .tab-item:hover {
@@ -1946,7 +2119,7 @@ code {
 }
 
 .tab-item:active {
-  color: var(--ink);
+  transform: scale(0.94);
 }
 
 .tab-item:focus-visible {
@@ -1954,13 +2127,42 @@ code {
 }
 
 .tab-item.active {
-  color: var(--ink);
+  color: var(--leaf-strong);
+  background: var(--leaf-soft);
   font-weight: 600;
-  border-top-color: var(--leaf);
 }
 
 .tab-label {
   line-height: 1.2;
+}
+
+/* ---------- ringkasan hari ini ---------- */
+
+.today {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-4);
+  padding: var(--s-4) var(--s-5);
+  background: var(--surface);
+  border: 0.5px solid var(--rule);
+  border-radius: var(--r-block);
+  box-shadow: var(--shadow-card);
+  margin-bottom: var(--s-4);
+}
+
+.today-label {
+  display: block;
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-bottom: 2px;
+}
+
+.today-value {
+  font-family: var(--font-num);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- layar kecil ---------- */
@@ -1970,8 +2172,6 @@ code {
   .grid-2-even {
     grid-template-columns: 1fr;
   }
-
-
 }
 
 @media (max-width: 860px) {
@@ -1988,7 +2188,7 @@ code {
   }
 
   .view {
-    padding: var(--s-3) var(--s-4) calc(96px + env(safe-area-inset-bottom));
+    padding: var(--s-3) var(--s-4) calc(112px + env(safe-area-inset-bottom));
   }
 
   .topbar {
@@ -1996,67 +2196,63 @@ code {
   }
 
   .topbar-title {
-    display: none;
-  }
-
-  .clock {
-    min-width: 0;
-    max-width: 72vw;
+    font-size: 15px;
   }
 
   .clock-date {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    max-width: 42vw;
   }
 
   .page-head {
     margin-bottom: var(--s-3);
-    padding-bottom: var(--s-2);
     gap: var(--s-2);
   }
 
   .page-head h1 {
-    font-size: 22px;
+    font-size: 28px;
   }
 
   .card {
     padding: var(--s-4);
+    border-radius: 20px;
   }
 
-  .card-head {
-    margin-bottom: var(--s-3);
-    padding-bottom: var(--s-2);
+  .today {
+    padding: var(--s-4);
+    border-radius: 20px;
   }
 
   .fab {
-    bottom: calc(74px + env(safe-area-inset-bottom));
+    bottom: calc(84px + env(safe-area-inset-bottom));
     right: var(--s-4);
-    width: 54px;
-    height: 54px;
+    width: 56px;
+    height: 56px;
   }
 
-  /* filter jadi satu baris yang bisa digeser */
-  .chips {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    gap: var(--s-4);
-    padding-bottom: var(--s-1);
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
+  /* semua kontrol sentuh minimal 44px */
+  .icon-btn {
+    width: 44px;
+    height: 44px;
   }
 
-  .chips::-webkit-scrollbar {
-    display: none;
+  .btn-sm {
+    min-height: 44px;
+    padding: 8px 14px;
+    font-size: 13.5px;
+  }
+
+  .btn {
+    min-height: 44px;
   }
 
   .chip {
-    flex: 0 0 auto;
-    min-height: 40px;
-    padding: 10px 0 8px;
+    min-height: 44px;
+    padding: 10px 14px;
   }
 
-  /* alat pencarian & ukuran halaman bertumpuk */
   .toolbar {
     flex-direction: column;
     align-items: stretch;
@@ -2083,7 +2279,7 @@ code {
 
   .search input {
     min-height: 44px;
-    padding: 10px 12px 10px 34px;
+    padding: 10px 12px 10px 36px;
   }
 
   .input {
@@ -2100,255 +2296,16 @@ code {
     min-height: 44px;
   }
 
-  /* ringkasan & angka */
-
-
-  .summary-line {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--s-1) var(--s-3);
-    font-size: 12.5px;
-    padding: var(--s-2) 0;
-  }
-
-  .summary-line span:first-child {
-    grid-column: 1 / -1;
-    margin-bottom: var(--s-1);
-  }
-
-  /* baris catatan */
-  .tx-row {
-    padding: var(--s-3) var(--s-2);
-    min-height: 56px;
-    gap: var(--s-2);
-    align-items: flex-start;
-  }
-
-  .tx-icon {
-    margin-top: 2px;
-  }
-
-  .tx-amount {
-    margin-top: 1px;
-  }
-
-  .tx-title {
-    font-size: 14px;
-  }
-
-  .tx-amount {
-    font-size: 13.5px;
-  }
-
-  .type-badge {
-    display: none;
-  }
-
-  /* paginasi */
-  .pager {
-    gap: var(--s-2);
-    padding-top: var(--s-3);
-    margin-top: var(--s-3);
-  }
-
-  .pager-info {
-    width: 100%;
-    text-align: center;
-    order: -1;
-    font-size: 12.5px;
-  }
-
-  .pager .btn {
-    flex: 1 1 0;
-    min-height: 44px;
-  }
-
-  /* tabel rekap */
-  .table {
-    font-size: 12.5px;
-  }
-
-  .table th {
-    font-size: 11.5px;
-  }
-
-  .table td,
-  .table th {
-    padding: 7px 0;
-  }
-
-  .table td:first-child {
-    font-family: var(--font-sans);
-    font-size: 12px;
-    padding-right: var(--s-2);
-  }
-
-  /* daftar hutang */
-  .debt-grid > div {
-    padding-left: var(--s-3);
-  }
-
-  .kpi-value {
-    font-size: 17px;
-  }
-
-  /* pengaturan */
-  .setting-row {
-    align-items: flex-start;
-    gap: var(--s-2);
-  }
-
-  .setting-main {
-    min-width: 0;
-    flex: 1 1 100%;
-  }
-
-  .setting-title {
-    overflow-wrap: anywhere;
-  }
-
-  /* modal nyaman di layar ponsel */
-  .modal-backdrop {
-    padding: var(--s-3);
-    align-items: end;
-  }
-
-  .modal {
+  .custom-range input {
+    flex: 1 1 140px;
     max-width: none;
-    width: 100%;
-    max-height: calc(100dvh - 24px);
-    border-radius: var(--r-overlay) var(--r-overlay) 0 0;
   }
 
-  .modal-head {
-    padding: var(--s-4) var(--s-4) var(--s-2);
-  }
-
-  .modal-body {
-    padding: 0 var(--s-4);
-  }
-
-  .modal-foot {
-    padding: var(--s-3) var(--s-4) calc(var(--s-4) + env(safe-area-inset-bottom));
-    gap: var(--s-2);
-  }
-
-  .modal-foot .btn {
-    flex: 1 1 auto;
-    min-height: 44px;
-  }
-
-  /* layar masuk */
-  .auth-page {
-    padding: var(--s-4);
-  }
-
-  .auth-box {
-    padding: var(--s-5);
-  }
-
-  .auth-title {
-    font-size: 24px;
-  }
-
-  .auth-help {
-    margin-top: var(--s-4);
-  }
-
-  .big-btn {
-    min-height: 48px;
-  }
-
-  /* tab bawah */
-  .tab-item {
-    min-height: 52px;
-  }
-
-  .stat-grid,
-  .stat-grid-3 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--s-3);
-  }
-}
-
-@media (max-width: 520px) {
-  .clock-date {
-    max-width: 60vw;
-    font-size: 11px;
-  }
-
-  .clock-time {
-    font-size: 11px;
-  }
-
-  .stat-value {
-    font-size: 17px;
-  }
-
-
-  .stat-grid-3 {
-    grid-template-columns: 1fr;
-  }
-
-  .empty {
-    padding: var(--s-6) var(--s-3);
-  }
-
-  .card {
-    padding: var(--s-3);
-  }
-
-  .view {
-    padding-left: var(--s-3);
-    padding-right: var(--s-3);
-  }
-
-  .tx-icon {
-    width: 22px;
-  }
-
-  .choose-item {
-    padding: var(--s-3);
-  }
-}
-
-/* ---------- penyempurnaan mobile ---------- */
-
-@media (max-width: 860px) {
-  /* beri ruang supaya ujung konten tidak tertutup tombol tambah */
-  .view {
-    padding-bottom: calc(150px + env(safe-area-inset-bottom));
-  }
-
-  /* nama aplikasi tetap terlihat di bilah atas */
-  .topbar {
-    align-items: center;
-  }
-
-  .topbar-title {
-    display: block;
-    font-size: 14px;
-  }
-
-  /* filter dibungkus, tidak ada pilihan yang tersembunyi di luar layar */
-  .chips {
-    flex-wrap: wrap;
-    overflow: visible;
-    gap: 2px 4px;
-    margin-inline: calc(-1 * var(--s-2));
-    padding-bottom: 0;
-  }
-
-  .chip {
-    padding: 10px var(--s-2);
-    min-height: 44px;
-  }
-
-  /* ringkasan: tiap keterangan satu baris, angka rata kanan */
   .summary-line {
     display: flex;
     flex-direction: column;
     gap: var(--s-1);
+    font-size: 13px;
   }
 
   .summary-line span {
@@ -2360,7 +2317,6 @@ code {
   .summary-line span:first-child {
     justify-content: flex-start;
     gap: var(--s-1);
-    margin-bottom: var(--s-1);
     color: var(--ink-soft);
   }
 
@@ -2370,13 +2326,30 @@ code {
     gap: 2px var(--s-3);
   }
 
-  /* input tanggal tidak boleh melewati tepi sheet */
+  .tx-row {
+    padding: var(--s-3) var(--s-2);
+    min-height: 60px;
+    gap: var(--s-2);
+  }
+
+  .tx-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .tx-title {
+    font-size: 14.5px;
+  }
+
+  .tx-amount {
+    font-size: 14px;
+  }
+
   .form,
   .field {
     min-width: 0;
   }
 
-  /* modal tidak boleh punya scroll ke samping */
   .modal,
   .modal-body {
     max-width: 100%;
@@ -2398,37 +2371,50 @@ code {
   .date-wrap .date-text {
     min-height: 44px;
     font-size: 16px;
-    padding: 11px var(--s-3);
+    padding: 11px 12px;
   }
 
-  /* form lebih ringkas supaya tidak perlu banyak menggulir */
   .form {
     gap: var(--s-3);
   }
 
   .modal .hint {
     font-size: 12px;
-    padding: 7px 9px;
+    padding: 8px 10px;
     line-height: 1.45;
+  }
+
+  /* modal jadi sheet yang naik dari bawah */
+  .modal-backdrop {
+    align-items: end;
+    padding: 0;
+  }
+
+  .modal {
+    max-width: none;
+    width: 100%;
+    max-height: 92vh;
+    border-radius: 24px 24px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    animation: sheet-up 0.42s var(--spring);
+  }
+
+  @keyframes sheet-up {
+    from {
+      opacity: 0;
+      transform: translateY(48px);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 
   .modal-head {
     padding-bottom: 0;
   }
 
-  /* target sentuh lebih besar */
-  .icon-btn {
-    min-width: 40px;
-    min-height: 40px;
-  }
-
-  .btn-sm {
-    min-height: 40px;
-    padding: 8px 12px;
-    font-size: 13px;
-  }
-
-  /* pengaturan: teks di atas, tombol penuh di bawah, gaya seragam */
   .setting-row {
     flex-direction: column;
     align-items: stretch;
@@ -2451,71 +2437,69 @@ code {
     min-height: 44px;
   }
 
-  /* toast tidak menutupi navigasi bawah */
-  .toast-root {
-    bottom: calc(88px + env(safe-area-inset-bottom));
+  .stat-grid,
+  .stat-grid-3 {
+    grid-template-columns: 1fr;
+    gap: var(--s-3);
   }
 
-  /* satu ring fokus saja di isian */
-  .field input:focus-visible,
-  .field select:focus-visible,
-  .search input:focus-visible,
-  .input:focus-visible,
-  .big-field input:focus-visible,
-  .amount-input input:focus-visible {
-    outline: none;
+  .toast-root {
+    bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+
+  .toast {
+    max-width: 90vw;
+    text-align: center;
   }
 }
 
 @media (max-width: 520px) {
-  .stat-grid-3 {
-    grid-template-columns: 1fr 1fr;
+  .page-head h1 {
+    font-size: 26px;
   }
 
-  .stat-grid-3 > .card:nth-child(3) {
-    grid-column: 1 / -1;
+  .debt-remaining {
+    font-size: 32px;
   }
 
+  .today {
+    gap: var(--s-3);
+  }
 
+  .today-value {
+    font-size: 17px;
+  }
+
+  .clock-date {
+    font-size: 11px;
+  }
+
+  .clock-time {
+    font-size: 11px;
+  }
+
+  .chart-card .card-head h2 {
+    font-size: 18px;
+  }
 }
 
-/* ponsel dalam posisi mendatar */
+@media (max-width: 400px) {
+  .today-value {
+    font-size: 15.5px;
+  }
+
+  .debt-remaining {
+    font-size: 29px;
+  }
+}
+
 @media (max-height: 520px) and (max-width: 900px) {
-  .modal-backdrop {
-    align-items: center;
-    padding: var(--s-2);
-  }
-
   .modal {
-    max-height: calc(100dvh - 16px);
-    border-radius: var(--r-overlay);
-  }
-
-  .modal-foot {
-    padding-bottom: var(--s-3);
-  }
-
-  .choose-item {
-    padding: 10px var(--s-3);
-  }
-
-  .choose-icon {
-    width: 28px;
-    height: 28px;
+    max-height: 96vh;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bar-fill {
-    animation: none;
-    background-image: repeating-linear-gradient(
-      115deg,
-      transparent 0 10px,
-      var(--sheen) 10px 20px
-    );
-    background-size: auto;
-  }
-
   *,
   *::before,
   *::after {
@@ -2524,54 +2508,11 @@ code {
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
   }
-}
 
-
-/* ---------- ringkasan hari ini & hutang ---------- */
-
-.today {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--s-4);
-  padding: var(--s-3) 0;
-  border-top: 1px solid var(--rule);
-  border-bottom: 1px solid var(--rule);
-  margin-bottom: var(--s-4);
-}
-
-.today-label {
-  display: block;
-  font-size: 12px;
-  color: var(--ink-muted);
-  margin-bottom: 2px;
-}
-
-.today-value {
-  font-family: var(--font-num);
-  font-size: 18px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.debt-main {
-  padding-bottom: var(--s-3);
-  border-bottom: 1px solid var(--rule);
-  margin-bottom: var(--s-3);
-}
-
-.debt-remaining {
-  display: block;
-  font-family: var(--font-num);
-  font-size: clamp(26px, 5vw, 34px);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
-  margin-top: 2px;
-}
-
-@media (max-width: 400px) {
-  .today-value {
-    font-size: 16px;
+  body.is-syncing::before {
+    animation: none;
+    background: var(--leaf);
+    background-size: 100% 100%;
+    opacity: 0.6;
   }
 }

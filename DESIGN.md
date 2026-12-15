@@ -1,0 +1,63 @@
+# DESIGN.md: Buku Hutang
+
+Arah visual: **Apple Liquid Glass** (iOS 26 / macOS 26 Tahoe), diterapkan pada aplikasi kas pribadi pemilik toko.
+
+## Design Read
+
+> Dibaca sebagai: aplikasi keuangan pribadi untuk pemilik toko non-akuntan, dalam bahasa Apple Liquid Glass, dial **ENERGY 1 / RHYTHM 1 / MOTION 2**.
+
+- **ENERGY 1**: tenang, konten adalah fokus, chrome fungsional mengambang tanpa berisik.
+- **RHYTHM 1**: satu sistem kartu dan daftar yang konsisten di semua halaman, tanpa variasi komposisi yang mencolok.
+- **MOTION 2**: transisi pegas halus dan reaksi tekan nyata, bukan koreografi yang mengambil alih layar.
+
+## Prinsip dan alasan (R-31)
+
+| Keputusan | Alasan satu baris |
+| --- | --- |
+| Kaca hanya di chrome fungsional (topbar, sidebar, tab bar, FAB, modal/sheet, tooltip grafik) | Mengikuti HIG Apple: Liquid Glass memisahkan kontrol dari konten, konten tetap di permukaan standar agar angka mudah dibaca. |
+| Kartu konten solid, tanpa glassmorphism | Kartu memuat angka uang; latar tembus pandang di lapisan konten menurunkan keterbacaan dan melanggar HIG. |
+| Tipografi SF (`-apple-system`, SF Pro) di semua peran | Bahasa Apple bergantung pada San Francisco; angka memakai `tabular-nums` agar kolom rupiah tetap sejajar. |
+| Aksen hijau (tint `#0a7157` terang, `#4cd98a` gelap), bukan biru sistem | Menjaga identitas Buku Hutang sekaligus tetap terasa seperti tint sistem iOS. |
+| Merah untuk belanja (`--money-out`) dan biru untuk bayar hutang (`--pay`) | Warna semantik: dua jenis catatan harus langsung terbedakan di daftar dan rekap. |
+| Radius konsentris: kartu 22px, kontrol 12px, sheet 28px, pil 999px | Meniru harmoninya sudut perangkat Apple; radius bertingkat memberi hierarki. |
+| Latar grouped `#f2f2f7` terang, `#000000` gelap | Warna systemGroupedBackground iOS membuat kartu putih terbaca tanpa garis tebal. |
+| Bayangan hanya pada lapisan mengambang (modal, toast, FAB, tab bar) | Bayangan menandai elevasi, bukan dekorasi semua komponen. |
+| Ikon garis 1.8: keranjang untuk belanja, dompet untuk bayar hutang, sesuai maknanya | Setiap ikon harus menjelaskan isinya; keranjang dan dompet langsung dikenali untuk dua jenis catatan. |
+| Fallback `backdrop-filter` berupa latar semi-opak | Browser tanpa dukungan blur tetap mendapat lapisan chrome yang terbaca. |
+
+## Token warna
+
+Terang: `--paper #f2f2f7`, `--surface #ffffff`, `--surface-sunk #ebebf0`, `--ink #1c1c1e`, `--ink-soft #48484a`, `--ink-muted #636366`, `--leaf #0a7157`, `--leaf-strong #07543f`, `--leaf-soft #e3f4ed`, `--money-out #c22f22`, `--pay #0b5fc9`.
+
+Gelap: `--paper #000000`, `--surface #1c1c1e`, `--surface-sunk #2c2c2e`, `--ink #f5f5f7`, `--ink-soft #c7c7cc`, `--ink-muted #98989d`, `--leaf #4cd98a`, `--leaf-strong #8be8b0`, `--leaf-soft #123322`, `--money-out #ff7a6b`, `--pay #6aa9ff`.
+
+Semua pasangan teks diukur ≥ 4.5:1 di kedua tema (terendah 4.85:1, muted di atas `surface-sunk` gelap).
+
+## Kaca (glass) dan catatan override R-10
+
+Pemilik desain meminta arah Apple Liquid Glass. R-10 antislop membatasi glassmorphism ke 1-2 elemen; permintaan pemilik ini dicatat sebagai override R-10 pada elemen chrome berikut:
+
+- `.sidebar`, `.topbar` (chrome navigasi desktop)
+- `.tabbar` (tab bar mengambang mobile)
+- `.modal` (sheet/dialog)
+- `.fab` (tindakan utama, kaca bertint)
+- `.chart-tip` (gelembung informasi sementara)
+
+Kartu, daftar, form, tabel, dan seluruh lapisan konten tetap solid. Ini sejalan dengan HIG Apple: Liquid Glass bukan bahan untuk lapisan konten.
+
+## Gerak (MOTION 2)
+
+- Transisi halaman: fade + naik 10px + skala 0.985, stagger 45ms, `power3.out`. Alasan: kontinuitas saat berpindah halaman tanpa mengganggu.
+- Angka sisa hutang naik (count-up 0.9s), progress bar mengisi dari 0. Alasan: memberi arah perhatian ke angka utama.
+- Grafik: garis digambar 0.7s dan area muncul perlahan. Alasan: menandai bahwa ini data waktu, bukan hiasan.
+- Sheet/modal: backdrop fade 0.25s, modal masuk dengan `cubic-bezier(0.34, 1.2, 0.64, 1)`; mobile naik dari bawah. Alasan: menjelaskan asal lapisan.
+- Tekan tombol/kartu/chip: skala 0.97-0.98 dengan pegas. Alasan: umpan balik sentuh ala iOS.
+- Indikator sinkronisasi berdenyut dan bilah tipis di atas saat memuat atau mengirim data. Alasan: status loading yang terlihat.
+- Semua gerak berhenti di `prefers-reduced-motion: reduce`.
+
+## Batasan yang dijaga
+
+- Bahasa Indonesia, format rupiah integer, tanggal WIB.
+- Tanpa em dash di teks UI.
+- Semua kontrol native (`button`, `input`, `select`), fokus terlihat, modal menjebak dan mengembalikan fokus, target sentuh ≥ 44px di mobile.
+- Tanpa dependensi atau font eksternal; semuanya memakai font sistem.

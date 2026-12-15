@@ -222,7 +222,7 @@
       body:
         '<div class="choose-list">' +
         '<button type="button" class="choose-item" data-new="expense">' +
-        '<span class="choose-icon out">' + ui.icon('arrow-down', 18) + '</span>' +
+        '<span class="choose-icon out">' + ui.icon('bag', 18) + '</span>' +
         '<span class="choose-main"><strong>Belanja</strong><span>Barang yang dibeli</span></span>' +
         '</button>' +
         '<button type="button" class="choose-item" data-new="debt_payment">' +

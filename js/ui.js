@@ -37,7 +37,10 @@
     user: '<circle cx="12" cy="8" r="3.6"/><path d="M4.6 20a7.4 7.4 0 0 1 14.8 0"/>',
     book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
     info: '<circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
-    check: '<polyline points="20 6 9 17 4 12"/>'
+    check: '<polyline points="20 6 9 17 4 12"/>',
+    bag:
+      '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>' +
+      '<line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>'
   };
 
   ui.icon = function (name, size) {
@@ -179,7 +182,7 @@
 
   ui.txRow = function (t) {
     var isPay = t.type === 'debt_payment';
-    var iconName = isPay ? 'wallet' : 'arrow-down';
+    var iconName = isPay ? 'wallet' : 'bag';
     var iconClass = isPay ? 'pay' : 'out';
     var amountClass = isPay ? 'pay' : 'neg';
     var sign = '−';
@@ -219,6 +222,8 @@
   ui.modal = function (opts) {
     var root = document.getElementById('modal-root');
     if (!root) return;
+
+    ui._lastFocus = document.activeElement;
 
     var actions = (opts.actions || [])
       .map(function (a, i) {
@@ -261,7 +266,39 @@
     });
 
     ui._escHandler = function (e) {
-      if (e.key === 'Escape') close();
+      if (e.key === 'Escape') {
+        close();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+
+      // Jebak fokus di dalam modal supaya Tab tidak keluar ke halaman.
+      var all = root.querySelectorAll(
+        'button:not([disabled]), input:not([disabled]), select:not([disabled]), ' +
+          'textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+      );
+      var visible = [];
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].offsetParent !== null) visible.push(all[i]);
+      }
+      if (!visible.length) return;
+      var first = visible[0];
+      var last = visible[visible.length - 1];
+
+      // Fokus bisa berada di luar modal (mis. belum sempat masuk); tarik ke dalam.
+      if (!root.contains(document.activeElement)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+        return;
+      }
+
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener('keydown', ui._escHandler);
 
@@ -277,6 +314,15 @@
     if (ui._escHandler) {
       document.removeEventListener('keydown', ui._escHandler);
       ui._escHandler = null;
+    }
+    var last = ui._lastFocus;
+    ui._lastFocus = null;
+    if (last && document.contains(last) && typeof last.focus === 'function') {
+      try {
+        last.focus({ preventScroll: true });
+      } catch (e) {
+        last.focus();
+      }
     }
   };
 
@@ -318,7 +364,8 @@
     var cloud = App.cloud;
     if (!cloud || !cloud.configured) return 'Tersimpan di perangkat ini';
     if (!cloud.user) return 'Belum tersambung ke penyimpanan akun';
-    if (cloud.status === 'error') return 'Gagal menyimpan ke akun — data aman di perangkat';
+    if (cloud.status === 'error') return 'Gagal menyimpan ke akun. Data aman di perangkat';
+    if (cloud.pulling) return 'Memuat data dari akun…';
     if (cloud.status === 'syncing') return 'Menyimpan ke akun…';
     if (cloud.status === 'saved') return 'Tersimpan ke akun';
     return 'Tersambung ke akun';
@@ -328,11 +375,18 @@
     var el = document.getElementById('sync-status');
     if (!el) return;
     var cloud = App.cloud;
+    var loading = !!(
+      cloud &&
+      cloud.user &&
+      cloud.status !== 'error' &&
+      (cloud.pulling || cloud.status === 'syncing')
+    );
     var tone = '';
-    if (cloud && cloud.user) tone = cloud.status === 'error' ? 'warn' : 'ok';
+    if (cloud && cloud.user) tone = cloud.status === 'error' ? 'warn' : loading ? 'loading' : 'ok';
     el.className = 'sync-line ' + tone;
     el.innerHTML = ui.icon(cloud && cloud.user ? 'cloud' : 'lock', 14) +
       '<span>' + ui.esc(ui.syncText()) + '</span>';
+    document.body.classList.toggle('is-syncing', loading);
   };
 
   App.ui = ui;

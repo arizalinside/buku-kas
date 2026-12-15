@@ -197,7 +197,7 @@
 
     var chartWrap = document.getElementById('chart-wrap');
 
-    function drawChart() {
+    function drawChart(animate) {
       if (!chartWrap) return;
 
       var width = Math.max(260, Math.round(chartWrap.clientWidth));
@@ -413,10 +413,12 @@
       });
 
       showAt(pickIndex >= 0 ? pickIndex : n - 1, false);
+
+      if (animate && App.motion && App.motion.chart) App.motion.chart(svgEl);
     }
 
     if (chartWrap) {
-      drawChart();
+      drawChart(true);
 
       if (App._chartResize) window.removeEventListener('resize', App._chartResize);
 

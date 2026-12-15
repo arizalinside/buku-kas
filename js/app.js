@@ -122,6 +122,8 @@
     }
 
     App.cloud.pulling = true;
+    App.cloud.status = 'syncing';
+    ui.renderSyncStatus();
     App.cloud
       .pull(App.cloud.user.id)
       .then(function (remote) {
@@ -144,6 +146,7 @@
       })
       .then(function () {
         App.cloud.pulling = false;
+        ui.renderSyncStatus();
       });
   };
 

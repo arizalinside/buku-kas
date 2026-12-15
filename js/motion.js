@@ -16,24 +16,27 @@
     return !!(window.gsap && !reduceMotion());
   };
 
-  // Satu gerakan masuk yang teratur saat halaman berganti.
+  // Satu gerakan masuk yang tenang saat halaman berganti: konten naik
+  // sedikit dan menguat perlahan, berurutan antarkartu. Tujuannya menjaga
+  // kontinuitas saat berpindah halaman, bukan memamerkan animasi.
   motion.enter = function (root) {
     if (!motion.enabled() || !root) return;
 
-    var items = root.querySelectorAll('.page-head, .statement, .chart-card, .card');
+    var items = root.querySelectorAll('.page-head, .today, .statement, .card, .stat');
     if (!items.length) return;
 
     window.gsap.from(items, {
       y: 10,
       opacity: 0,
-      duration: 0.4,
-      ease: 'power2.out',
-      stagger: 0.05,
+      scale: 0.985,
+      duration: 0.5,
+      ease: 'power3.out',
+      stagger: 0.045,
       clearProps: 'transform,opacity'
     });
   };
 
-  // Angka besar dihitung naik, bukan langsung muncul.
+  // Angka besar dihitung naik supaya mata tahu ini angka utama.
   motion.countUp = function (el, value, format) {
     if (!el) return;
 
@@ -50,7 +53,7 @@
     window.gsap.to(counter, {
       value: value,
       duration: 0.9,
-      ease: 'power2.out',
+      ease: 'power3.out',
       onUpdate: function () {
         el.textContent = fmt(counter.value);
       }
@@ -72,6 +75,7 @@
     });
   };
 
+  // Progress bar mengisi dari nol supaya arah geraknya terbaca.
   motion.progress = function (el, percent) {
     if (!el) return;
     var target = Math.max(0, Math.min(100, Number(percent) || 0));
@@ -85,8 +89,42 @@
     window.gsap.to(el, {
       width: target + '%',
       duration: 0.8,
-      ease: 'power2.out'
+      ease: 'power3.out'
     });
+  };
+
+  // Garis grafik digambar dari kiri ke kanan, area menyusul perlahan.
+  // Tujuannya menandai bahwa grafik adalah data waktu, bukan hiasan.
+  motion.chart = function (svg) {
+    if (!svg || !motion.enabled()) return;
+    var line = svg.querySelector('.chart-line');
+    var area = svg.querySelector('.chart-area');
+
+    if (line && typeof line.getTotalLength === 'function') {
+      var len = line.getTotalLength();
+      if (len > 0) {
+        window.gsap.fromTo(
+          line,
+          { strokeDasharray: len, strokeDashoffset: len },
+          {
+            strokeDashoffset: 0,
+            duration: 0.7,
+            ease: 'power2.out',
+            clearProps: 'strokeDasharray,strokeDashoffset'
+          }
+        );
+      }
+    }
+
+    if (area) {
+      window.gsap.from(area, {
+        opacity: 0,
+        duration: 0.5,
+        delay: 0.15,
+        ease: 'power2.out',
+        clearProps: 'opacity'
+      });
+    }
   };
 
   App.motion = motion;
