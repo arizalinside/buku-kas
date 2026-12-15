@@ -10,16 +10,24 @@ Arah visual: **Apple Liquid Glass** (iOS 26 / macOS 26 Tahoe) dengan disiplin la
 - **RHYTHM 1**: satu sistem kartu dan daftar yang konsisten di semua halaman.
 - **MOTION 2**: transisi pegas singkat dan reaksi tekan nyata, bukan koreografi yang mengambil alih layar.
 
-## Dua lapisan (liquid-glass.md, materials.md)
+## Kaca di semua lapisan (override penuh pemilik)
 
-Pemilik memilih **disiplin Apple ketat**:
+Pemilik meminta efek kaca Liquid Glass diterapkan ke **semua elemen**, termasuk kartu, tombol, input, chip, segmented, ikon, dan panel, seperti semangat *Adopting Liquid Glass* tetapi diperluas ke seluruh permukaan. Ini adalah override penuh atas aturan HIG "kaca hanya di lapisan fungsional" dan R-10 antislop, dicatat sebagai keputusan pemilik.
 
-| Lapisan | Isi | Material |
+| Kelompok | Isi | Material |
 | --- | --- | --- |
-| Fungsional (kaca Liquid Glass) | sidebar, topbar saat digulir, tab bar mobile, sheet/modal, tooltip grafik, jam kapsul di topbar | `backdrop-filter` blur 36-44px, saturate 140%, isi 58-72% |
-| Konten (material standar) | kartu, kartu ringkasan hari ini, daftar, form, tombol, chip, segmented, auth box | permukaan solid `#ffffff` / `#1c1c1e`, isian sistem `rgba(120,120,128,.12)` / `.20`, tanpa blur kaca |
+| Chrome navigasi | sidebar, topbar saat digulir, tab bar mobile, sheet/modal, tooltip grafik, toast, menu tambah | `backdrop-filter` blur 40-44px, saturate 150%, isi 46-68%, rim highlight |
+| Kartu dan panel | `.card`, kartu ringkasan hari ini, kartu statistik (highlight hijau), auth box, empty state | blur 28px (20px di mobile), saturate 150%, isi 58% terang / 50% gelap, rim, border kaca tipis, inset highlight |
+| Panel dalam | `.summary-line`, `.chart-summary`, `.note-box`, `.hint`, `.auth-notice` | blur 14-16px, isi 34-36%, rim kecil |
+| Kontrol | tombol, tombol primary/danger (tint kaca transparan), chip, segmented + pil, input, select, search, tanggal, amount, big field/button, clock | blur 12-18px, isi 42-46% terang / 44-48% gelap, border kaca, lebih pekat saat fokus/ditekan |
+| Ikon dan badge | `.tx-icon`, `.choose-icon`, `.acc-icon`, `.tag`, nomor langkah | tint kaca (hijau/merah/biru transparan), blur 8-10px, rim |
+| FAB | tombol tambah | tint hijau kaca 85% + blur 24px, melebur jadi menu kaca |
 
-Latar `body::before` adalah gradasi cahaya lembut ala wallpaper iOS (biru, mint, krem, lilac; gelap: biru tua, hijau, ungu) di belakang segalanya. Gradasi ini yang diburamkan kaca di chrome, seperti konten berwarna di bawah bar Apple.
+Latar `body::before` tetap gradasi cahaya ala wallpaper iOS (biru, mint, krem, lilac; gelap: biru tua, hijau, ungu); gradasi ini yang diburamkan seluruh kaca di atasnya.
+
+Kontras diukur ulang di atas kaca bertumpuk (kaca kontrol di atas kaca kartu di atas gradasi): teks utama 14.4:1+ (gelap) dan 18:1+ (terang), teks redup terendah 5.1:1 (terang) dan 6.0:1 (gelap), tombol primary putih di atas hijau kaca 6.1:1+, tombol gelap 6.3:1+, semua ≥ 4.5:1.
+
+Di layar ≤ 860px radius blur diturunkan (kartu 20px, kontrol 12px) agar tetap ringan. `prefers-reduced-transparency` mematikan semua blur dan mengganti permukaan kaca ke warna opak `--surface`; `prefers-contrast: more` mempertegas teks, garis, dan fokus; `prefers-reduced-motion` menghentikan semua gerak.
 
 ## Token warna (semantik Apple)
 
@@ -87,7 +95,7 @@ Semua `font-size` memakai `rem`, jadi ikut pengaturan ukuran teks browser atau s
 | Rim highlight, tanpa kaca bertumpuk | Isi kaca 46-56% dengan saturasi 150%, gradient highlight atas 34% tipis; pil aktif tab/sidebar tanpa border dan tanpa lapisan highlight kedua |
 | Ikon aktif terisi | Ikon menu/tab terpilih memakai `fill-opacity .18` dan stroke 2.05, seperti symbol fill iOS |
 
-Catatan: skill ini menulis kartu boleh memakai kaca; keputusan pemilik tetap disiplin HIG ketat (kartu konten solid, kaca hanya di lapisan fungsional), jadi ini disengaja.
+Catatan: skill ini menulis kartu boleh memakai kaca; pemilik kemudian meminta kaca di semua elemen, jadi sekarang kartu, tombol, input, chip, dan ikon juga kaca (lihat bagian "Kaca di semua lapisan").
 
 ## Khusus web Apple
 
@@ -99,9 +107,9 @@ Catatan: skill ini menulis kartu boleh memakai kaca; keputusan pemilik tetap dis
 
 | Keputusan | Alasan satu baris |
 | --- | --- |
-| Kaca hanya di lapisan fungsional | Mengikuti `liquid-glass.md › Where the material belongs`: material memisahkan kontrol dari konten; kaca di kartu adalah defect. |
-| Kartu solid `#ffffff` / `#1c1c1e` | Konten adalah angka uang; permukaan standar menjaga keterbacaan dan hierarki. |
-| Gradasi wallpaper di belakang | Memberi warna untuk diburamkan kaca chrome tanpa membuat kartu konten transparan. |
+| Kaca di semua elemen (chrome, kartu, kontrol, ikon) | Permintaan pemilik untuk Liquid Glass penuh; override HIG dan R-10 dicatat di atas. |
+| Topbar tanpa garis dan tanpa bayangan, transparan di puncak halaman lalu menjadi kaca lembut saat digulir | Meniru toolbar macOS Tahoe yang menyatu dengan latar; pembatas hanya muncul saat konten lewat di bawahnya. |
+| Kartu kaca transparan 58% dengan blur 28px dan rim highlight | Angka uang tetap terbaca (kontras 18:1) sambil memberi kedalaman kaca seperti demo Liquid Glass. |
 | Hijau hanya di primary, FAB, ikon terpilih | Anggaran warna `liquid-glass.md › Color on glass`: aksen untuk aksi utama dan status terpilih. |
 | Skala rem Dynamic Type | Teks ikut zoom pengaturan browser; judul mobile 34px seperti Large Title iOS. |
 | Sheet dengan grabber dan aksi di toolbar atas | Mengikuti `sheets.md › Mobile` untuk Cancel di kiri atas dan Done di kanan atas. |
