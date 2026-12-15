@@ -14,15 +14,15 @@ Arah visual: **Apple Liquid Glass** (iOS 26 / macOS 26 Tahoe), diterapkan pada a
 
 | Keputusan | Alasan satu baris |
 | --- | --- |
-| Kaca hanya di chrome fungsional (sidebar, topbar, tab bar, FAB, sheet/modal, tooltip grafik) | Mengikuti HIG Apple: Liquid Glass memisahkan kontrol dari konten, konten tetap di permukaan standar agar angka mudah dibaca. |
+| Kaca di chrome dan kartu, dengan latar gradasi hidup di belakangnya | Mengikuti permintaan pemilik untuk Liquid Glass penuh (override R-10); gradasi memberi warna untuk diburamkan dan direfraksikan kaca. |
 | Topbar tanpa garis dan tanpa bayangan, transparan di puncak halaman lalu menjadi kaca lembut saat digulir | Meniru toolbar macOS Tahoe yang menyatu dengan latar; pembatas hanya muncul saat konten lewat di bawahnya. |
-| Kartu konten solid, tanpa glassmorphism | Kartu memuat angka uang; latar tembus pandang di lapisan konten menurunkan keterbacaan dan melanggar HIG. |
+| Kartu kaca transparan 56% dengan blur 30px dan garis highlight tipis | Angka uang tetap terbaca karena permukaan kaca masih cukup pekat; kaca memberi kedalaman tanpa mengurangi kontras. |
 | Tipografi SF (`-apple-system`, SF Pro) di semua peran | Bahasa Apple bergantung pada San Francisco; angka memakai `tabular-nums` agar kolom rupiah tetap sejajar. |
 | Aksen hijau (tint `#0a7157` terang, `#4cd98a` gelap), bukan biru sistem | Menjaga identitas Buku Hutang sekaligus tetap terasa seperti tint sistem iOS. |
 | Merah untuk belanja (`--money-out`) dan biru untuk bayar hutang (`--pay`) | Warna semantik: dua jenis catatan harus langsung terbedakan di daftar dan rekap. |
 | Radius konsentris: kartu 22px, kontrol 12px, sheet 28px, pil 999px | Meniru harmoninya sudut perangkat Apple; radius bertingkat memberi hierarki. |
 | Latar grouped `#f2f2f7` terang, `#000000` gelap | Warna systemGroupedBackground iOS membuat kartu putih terbaca tanpa garis tebal. |
-| Bayangan hanya pada lapisan mengambang (modal, toast, FAB, tab bar) | Bayangan menandai elevasi, bukan dekorasi semua komponen. |
+| Bayangan lembut pada kaca mengambang dan kartu | Bayangan menandai elevasi lapisan di atas gradasi latar, bukan dekorasi tiap elemen. |
 | Ikon garis 1.8: keranjang untuk belanja, dompet untuk bayar hutang, sesuai maknanya | Setiap ikon harus menjelaskan isinya; keranjang dan dompet langsung dikenali untuk dua jenis catatan. |
 | Fallback `backdrop-filter` berupa latar semi-opak | Browser tanpa dukungan blur tetap mendapat lapisan chrome yang terbaca. |
 
