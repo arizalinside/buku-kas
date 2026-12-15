@@ -394,6 +394,146 @@
     document.addEventListener('pointercancel', releaseSheen);
     window.addEventListener('blur', releaseSheen);
 
+    // Bounce overscroll: saat halaman sudah di puncak/dasar lalu digulir
+    // lagi, seluruh antarmuka (termasuk kartu, tombol, menu, dan kaca)
+    // memantul bersama teks lewat variabel --app-bounce.
+    var appEl = document.getElementById('app-root');
+    if (appEl) {
+      var bounce = 0;
+      var pull = 0;
+      var springRaf = 0;
+      var releaseTimer = 0;
+      var BOUNCE_MAX = 88;
+      var BOUNCE_RES = 0.0052;
+
+      function bounceMotionOff() {
+        return App.motion && typeof App.motion.reduced === 'function' && App.motion.reduced();
+      }
+
+      function setBounce(v) {
+        if (Math.abs(v) < 0.05) v = 0;
+        document.documentElement.style.setProperty('--app-bounce', v ? v.toFixed(2) + 'px' : '0px');
+      }
+
+      function rubber(dist) {
+        return BOUNCE_MAX * (1 - 1 / (Math.abs(dist) * BOUNCE_RES + 1));
+      }
+
+      function scrollBounds() {
+        var doc = document.scrollingElement || document.documentElement;
+        var max = Math.max(0, doc.scrollHeight - window.innerHeight);
+        var y = window.scrollY || doc.scrollTop || 0;
+        return { y: y, max: max, atTop: y <= 0.5, atBottom: y >= max - 0.5 };
+      }
+
+      function stopSpring() {
+        if (springRaf) {
+          cancelAnimationFrame(springRaf);
+          springRaf = 0;
+        }
+      }
+
+      function releaseBounce() {
+        clearTimeout(releaseTimer);
+        if (springRaf) return;
+        if (!bounce) {
+          pull = 0;
+          return;
+        }
+        var velocity = 0;
+        var last = performance.now();
+        function step(now) {
+          var dt = Math.min(0.032, (now - last) / 1000);
+          last = now;
+          var k = 180;
+          var c = 20;
+          velocity += (-k * bounce - c * velocity) * dt;
+          bounce += velocity * dt;
+          if (Math.abs(bounce) < 0.25 && Math.abs(velocity) < 3) {
+            bounce = 0;
+            pull = 0;
+            springRaf = 0;
+            setBounce(0);
+            return;
+          }
+          setBounce(bounce);
+          springRaf = requestAnimationFrame(step);
+        }
+        springRaf = requestAnimationFrame(step);
+      }
+
+      window.addEventListener(
+        'wheel',
+        function (e) {
+          if (e.ctrlKey || bounceMotionOff()) return;
+          var dy = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+          if (!dy) return;
+          var b = scrollBounds();
+          var outwardTop = b.atTop && dy < 0;
+          var outwardBottom = b.atBottom && dy > 0;
+          if (!outwardTop && !outwardBottom) {
+            if (pull && !springRaf) releaseBounce();
+            return;
+          }
+          e.preventDefault();
+          stopSpring();
+          clearTimeout(releaseTimer);
+          pull += Math.abs(dy);
+          bounce = (dy < 0 ? 1 : -1) * rubber(pull);
+          setBounce(bounce);
+          releaseTimer = setTimeout(releaseBounce, 110);
+        },
+        { passive: false }
+      );
+
+      var touchLastY = null;
+      document.addEventListener(
+        'touchstart',
+        function (e) {
+          if (e.touches.length !== 1) {
+            touchLastY = null;
+            return;
+          }
+          touchLastY = e.touches[0].clientY;
+        },
+        { passive: true }
+      );
+      document.addEventListener(
+        'touchmove',
+        function (e) {
+          if (touchLastY == null || bounceMotionOff()) return;
+          var y = e.touches[0].clientY;
+          var step = y - touchLastY;
+          touchLastY = y;
+          if (!step) return;
+          var b = scrollBounds();
+          var outwardTop = b.atTop && step > 0;
+          var outwardBottom = b.atBottom && step < 0;
+          if (!outwardTop && !outwardBottom) {
+            if (pull && !springRaf) {
+              clearTimeout(releaseTimer);
+              releaseTimer = setTimeout(releaseBounce, 0);
+            }
+            return;
+          }
+          e.preventDefault();
+          stopSpring();
+          clearTimeout(releaseTimer);
+          pull += Math.abs(step) * 1.15;
+          bounce = (step > 0 ? 1 : -1) * rubber(pull);
+          setBounce(bounce);
+        },
+        { passive: false }
+      );
+      function endTouch() {
+        if (touchLastY == null) return;
+        touchLastY = null;
+        releaseBounce();
+      }
+      document.addEventListener('touchend', endTouch, { passive: true });
+      document.addEventListener('touchcancel', endTouch, { passive: true });
+    }
+
     // Pilihan yang berubah lewat keyboard juga menggerakkan pil kaca.
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter' && e.key !== ' ') return;

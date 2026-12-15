@@ -364,6 +364,18 @@ html,
 body {
   margin: 0;
   padding: 0;
+  overscroll-behavior: none;
+}
+
+/* Bounce overscroll buatan JS: seluruh UI (sidebar, konten, tab bar, FAB,
+   panel kaca) ikut memantul bersama teks. Kaca WebGL mengikuti karena
+   posisi panelnya dibaca dari getBoundingClientRect tiap frame. */
+.sidebar,
+.main,
+.tabbar,
+.fab,
+.glass-panel {
+  translate: 0 var(--app-bounce, 0px);
 }
 
 body {
