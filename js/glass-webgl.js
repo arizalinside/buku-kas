@@ -57,12 +57,11 @@
     specular: 0.55,
     tint: 0.08,
     transparency: 0,
-    clarity: 1,
     shadow: 0.5
   };
   var LOOK = {};
-  // v2: default Kejernihan pindah ke 100% (tanpa lapisan keruh tambahan)
-  // supaya tint 8% tampil seperti demo repo, bukan putih susu.
+  // v2: kunci penyimpanan nilai kontrol; nilai lama v1 diabaikan supaya
+  // semua perangkat mulai dari default yang sama dengan demo repo.
   var LOOK_KEY = 'kasbuku.glass.v2';
   var dirty = false;
   var toggleBtn = null;
@@ -88,7 +87,6 @@
     var dark = (document.documentElement.getAttribute('data-theme') || 'light') === 'dark';
     var t = Math.max(0, Math.min(1, LOOK.tint));
     var tr = Math.max(0, Math.min(1, LOOK.transparency || 0));
-    var cl = Math.max(0, Math.min(1, LOOK.clarity == null ? 1 : LOOK.clarity));
 
     function tinted(rgb, a) {
       var baseAlpha = (1 - t) * a + t;
@@ -129,8 +127,7 @@
     }
     Object.keys(fills).forEach(function (k) { setCssVar(k, fills[k]); });
 
-    // Kejernihan yang turun menambah blur di kaca CSS, bukan isi putih.
-    setCssVar('--lg-blur', (Math.max(0, LOOK.blur) + (1 - cl) * 10) + 'px');
+    setCssVar('--lg-blur', Math.max(0, LOOK.blur) + 'px');
 
     var spec = Math.max(0, LOOK.specular) / 0.55;
     var rimBoost = 0.7 + (LOOK.ior - 1) * 0.12 + LOOK.thickness * 0.001;
@@ -170,7 +167,6 @@
     { group: 'Tampilan', key: 'blur', label: 'Blur', min: 0, max: 12, step: 0.5, fmt: function (v) { return Number(v).toFixed(1); } },
     { key: 'specular', label: 'Specular', min: 0, max: 1, step: 0.05, fmt: function (v) { return Number(v).toFixed(2); } },
     { key: 'transparency', label: 'Transparansi', min: 0, max: 100, step: 1, fmt: function (v) { return Math.round(v * 100) + '%'; } },
-    { key: 'clarity', label: 'Kejernihan', min: 0, max: 100, step: 1, fmt: function (v) { return Math.round(v * 100) + '%'; } },
     { key: 'tint', label: 'Tint', min: 0, max: 40, step: 1, fmt: function (v) { return Math.round(v * 100) + '%'; } },
     { key: 'shadow', label: 'Bayangan', min: 0, max: 1, step: 0.05, fmt: function (v) { return Number(v).toFixed(2); } }
   ];
@@ -190,7 +186,7 @@
       SPEC.forEach(function (sp) {
         var v = Number(saved[sp.key]);
         if (!isFinite(v)) return;
-        if (sp.key === 'tint' || sp.key === 'transparency' || sp.key === 'clarity') {
+        if (sp.key === 'tint' || sp.key === 'transparency') {
           var max = sp.key === 'tint' ? 0.4 : 1;
           if (v >= 0 && v <= max) LOOK[sp.key] = v;
         } else if (v >= sp.min && v <= sp.max) {
@@ -244,10 +240,10 @@
     'uniform float uThickness;',
     'uniform float uIOR;',
     'uniform float uBlur;',
+    'uniform float uLodBias;',
     'uniform float uSpecular;',
     'uniform float uTint;',
     'uniform float uShadow;',
-    'uniform float uFrost;',
     'uniform float uFront;',
     'uniform float uTransparency;',
 
@@ -261,7 +257,7 @@
     '  return pow(1.0 - s * s * s * s, 0.25);',
     '}',
 
-    'vec3 sampleBg(vec2 uv) {',
+    'vec3 sampleBgLod(vec2 uv, float bias) {',
     '  float screenAspect = uRes.x / uRes.y;',
     '  if (uBgAspect > screenAspect) {',
     '    float s = screenAspect / uBgAspect;',
@@ -271,26 +267,33 @@
     '    uv.y = uv.y * s + (1.0 - s) * 0.5;',
     '  }',
     '  vec2 suv = clamp(uv, 0.0, 1.0);',
-    '  return texture2D(uBg, suv).rgb;',
+    '  return texture2D(uBg, suv, bias).rgb;',
     '}',
     // Wallpaper + scrim. Sama dengan yang dilakukan body::before/::after di CSS.
+    'vec3 sampleSceneLod(vec2 uv, float bias) {',
+    '  return mix(sampleBgLod(uv, bias), uScrim.rgb, uScrim.a);',
+    '}',
     'vec3 sampleScene(vec2 uv) {',
-    '  return mix(sampleBg(uv), uScrim.rgb, uScrim.a);',
+    '  return sampleSceneLod(uv, 0.0);',
     '}',
 
-    'vec3 sampleBlur(vec2 uv, float radius) {',
-    '  if (radius < 0.5) return sampleScene(uv);',
-    '  vec3 sum = vec3(0.0);',
+    // Blur frosted: ambil dari mipmap (prefilter) pada level sesuai radius,
+    // lalu ratakan dengan 8 sampel kecil di sekelilingnya. Hasilnya halus
+    // tanpa bayangan ganda seperti blur beberapa titik biasa.
+    'vec3 sampleBlur(vec2 uv, float radius, float lod) {',
+    '  if (radius < 0.35) return sampleScene(uv);',
     '  vec2 px = 1.0 / uRes;',
-    '  sum += sampleScene(uv + vec2(-0.94, -0.40) * radius * px);',
-    '  sum += sampleScene(uv + vec2( 0.95, -0.77) * radius * px);',
-    '  sum += sampleScene(uv + vec2(-0.09, -0.93) * radius * px);',
-    '  sum += sampleScene(uv + vec2( 0.34,  0.29) * radius * px);',
-    '  sum += sampleScene(uv + vec2(-0.92, -0.46) * radius * px);',
-    '  sum += sampleScene(uv + vec2(-0.82,  0.49) * radius * px);',
-    '  sum += sampleScene(uv + vec2( 0.90,  0.41) * radius * px);',
-    '  sum += sampleScene(uv + vec2( 0.18, -0.30) * radius * px);',
-    '  return sum / 8.0;',
+    '  float r = radius * 0.65;',
+    '  vec3 sum = sampleSceneLod(uv, lod) * 2.0;',
+    '  sum += sampleSceneLod(uv + vec2( 1.0,  0.0) * r * px, lod);',
+    '  sum += sampleSceneLod(uv + vec2(-1.0,  0.0) * r * px, lod);',
+    '  sum += sampleSceneLod(uv + vec2( 0.0,  1.0) * r * px, lod);',
+    '  sum += sampleSceneLod(uv + vec2( 0.0, -1.0) * r * px, lod);',
+    '  sum += sampleSceneLod(uv + vec2( 0.7,  0.7) * r * px, lod);',
+    '  sum += sampleSceneLod(uv + vec2(-0.7,  0.7) * r * px, lod);',
+    '  sum += sampleSceneLod(uv + vec2( 0.7, -0.7) * r * px, lod);',
+    '  sum += sampleSceneLod(uv + vec2(-0.7, -0.7) * r * px, lod);',
+    '  return sum / 10.0;',
     '}',
 
     'void main() {',
@@ -333,14 +336,7 @@
     '      grad.y = sdRound(p + vec2(0.0, eps), halfSize, rad) - sd;',
     '      grad = normalize(grad + vec2(1e-5));',
     '      vec2 offset = -grad * displacement / uRes;',
-    '      vec3 c = sampleBlur(uv0 + offset, uBlur);',
-    // Kejernihan: makin kecil makin buram (frosted), warna tetap seperti
-    // aslinya. Dua radius blur supaya hasilnya halus, bukan bintik.
-    '      if (uFrost > 0.25) {',
-    '        vec3 cA = sampleBlur(uv0 + offset, uFrost * 0.55);',
-    '        vec3 cB = sampleBlur(uv0 + offset, uFrost);',
-    '        c = mix(c, (cA + cB) * 0.5, 0.9);',
-    '      }',
+    '      vec3 c = sampleBlur(uv0 + offset, uBlur, uLodBias);',
     // Sorot cahaya di tepi kaca menuju arah kiri-atas.
     '      vec2 lightDir = normalize(vec2(0.5, -0.7));',
     '      float rimDot = abs(dot(grad, lightDir));',
@@ -435,8 +431,8 @@
     var u = {};
     [
       'uRes', 'uBg', 'uBgAspect', 'uScrim', 'uCount', 'uPanes', 'uRadii',
-      'uBezel', 'uThickness', 'uIOR', 'uBlur', 'uSpecular', 'uTint', 'uShadow',
-      'uFrost', 'uFront', 'uTransparency'
+      'uBezel', 'uThickness', 'uIOR', 'uBlur', 'uLodBias', 'uSpecular', 'uTint', 'uShadow',
+      'uFront', 'uTransparency'
     ].forEach(function (name) {
       u[name] = g.getUniformLocation(prog, name);
     });
@@ -488,13 +484,30 @@
     }
   }
 
+  // Tekstur latar disimpan di kanvas power-of-two supaya bisa punya mipmap.
+  // Mipmap inilah yang membuat blur besar tetap halus (frosted), bukan
+  // bayangan ganda dari beberapa sampel saja.
+  var TEX_W = 2048;
+  var TEX_H = 1024;
+  var potCanvas = null;
+
   function uploadTexture(st, img) {
     var g = st.gl;
+    if (!potCanvas) {
+      potCanvas = document.createElement('canvas');
+      potCanvas.width = TEX_W;
+      potCanvas.height = TEX_H;
+    }
+    var ctx = potCanvas.getContext('2d');
+    ctx.clearRect(0, 0, TEX_W, TEX_H);
+    ctx.drawImage(img, 0, 0, TEX_W, TEX_H);
+
     if (!st.texture) st.texture = g.createTexture();
     g.bindTexture(g.TEXTURE_2D, st.texture);
     g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, false);
-    g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, img);
-    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR);
+    g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, potCanvas);
+    g.generateMipmap(g.TEXTURE_2D);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR);
     g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
     g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE);
     g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
@@ -674,14 +687,14 @@
     g.uniform1f(u.uThickness, LOOK.thickness);
     g.uniform1f(u.uIOR, LOOK.ior);
     g.uniform1f(u.uBlur, LOOK.blur);
+    var blurPx = Math.max(0, LOOK.blur || 0);
+    // 0 pada blur default (1.5), naik logaritmis sampai 3 level mip di blur 12.
+    var lodBias = blurPx <= 1.5 ? 0 : Math.log(blurPx / 1.5) / Math.LN2;
+    g.uniform1f(u.uLodBias, lodBias);
     g.uniform1f(u.uSpecular, LOOK.specular);
     g.uniform1f(u.uTint, LOOK.tint);
     g.uniform1f(u.uShadow, LOOK.shadow);
     g.uniform1f(u.uTransparency, LOOK.transparency || 0);
-    var cl = Math.max(0, Math.min(1, LOOK.clarity == null ? 1 : LOOK.clarity));
-    // Kejernihan: 100% = kaca jernih bertahan seperti demo repo; makin kecil
-    // makin buram (frosted) lewat blur tambahan, warna tidak diubah.
-    g.uniform1f(u.uFrost, (1 - cl) * 18);
     g.uniform1f(u.uFront, st.front ? 1.0 : 0.0);
 
     g.activeTexture(g.TEXTURE0);
@@ -770,7 +783,7 @@
     SPEC.forEach(function (sp) {
       var el = document.getElementById('glass-' + sp.key);
       if (!el) return;
-      var frac = sp.key === 'tint' || sp.key === 'transparency' || sp.key === 'clarity';
+      var frac = sp.key === 'tint' || sp.key === 'transparency';
       el.value = String(frac ? LOOK[sp.key] * 100 : LOOK[sp.key]);
       syncLabel(sp);
     });
@@ -851,7 +864,7 @@
       var el = document.getElementById('glass-' + sp.key);
       el.addEventListener('input', function () {
         var raw = parseFloat(el.value);
-        LOOK[sp.key] = sp.key === 'tint' || sp.key === 'transparency' || sp.key === 'clarity' ? raw / 100 : raw;
+        LOOK[sp.key] = sp.key === 'tint' || sp.key === 'transparency' ? raw / 100 : raw;
         syncLabel(sp);
         saveLook();
         syncCssFromLook();
