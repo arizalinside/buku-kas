@@ -80,6 +80,12 @@ Semua `font-size` memakai `rem`, jadi ikut pengaturan ukuran teks browser atau s
 | Scroll edge effect | Topbar memakai mask pudar saat digulir; tab bar mobile punya pita blur 8px yang memudar 26px di atasnya |
 | Anti-pattern nested glass | Jam di topbar memakai isian standar `surface-sunk`, bukan kaca, karena berada di atas topbar kaca |
 | Tint mode / aksesibilitas kaca | `prefers-reduced-transparency`, `prefers-contrast: more`, dan `prefers-reduced-motion` mematikan blur/sorot/gerak sesuai kebutuhan |
+| Tombol bermorph jadi menu (Adopting Liquid Glass) | FAB melebur jadi panel kaca "Catat apa?" yang tumbuh dari posisi FAB (transform-origin pojok kanan bawah, sudut 999px ke 24px); halaman di belakang tetap terlihat, klik di luar atau Escape menutup, tombol kembali |
+| Tab bar mengalah saat scroll (`tabBarMinimizeBehavior`) | Tab bar mobile mengecil dan turun sedikit saat scroll ke bawah (`scale .88`, `translateY 14px`, 0.35s pegas), kembali penuh saat scroll ke atas atau di dekat puncak |
+| Scroll edge effect penuh | Topbar: pita kaca ber-mask + pita blur 7px setinggi 18px di bawah bar; tab bar: pita blur 8px setinggi 26px di atasnya |
+| Sheet bertingkat (`is-short`, `is-tall`) | Sheet pendek dan konfirmasi memakai kaca lebih tembus pandang (46%), sheet tinggi/form besar lebih pekat (84% terang, 86% gelap) dengan transisi warna 0.28s; bentuk konsentris (sidebar 26/item 14, sheet 28/kontrol 14-16) |
+| Rim highlight, tanpa kaca bertumpuk | Isi kaca 46-56% dengan saturasi 150%, gradient highlight atas 34% tipis; pil aktif tab/sidebar tanpa border dan tanpa lapisan highlight kedua |
+| Ikon aktif terisi | Ikon menu/tab terpilih memakai `fill-opacity .18` dan stroke 2.05, seperti symbol fill iOS |
 
 Catatan: skill ini menulis kartu boleh memakai kaca; keputusan pemilik tetap disiplin HIG ketat (kartu konten solid, kaca hanya di lapisan fungsional), jadi ini disengaja.
 

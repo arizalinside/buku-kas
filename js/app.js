@@ -119,6 +119,7 @@
   };
 
   App.render = function () {
+    if (App.closeAddMenu) App.closeAddMenu(false);
     var fromHash = routeFromHash();
     var nextRoute = fromHash || (isRoute(App.uiState.route) ? App.uiState.route : 'beranda');
     var prevRoute = App._renderedRoute || null;
@@ -296,22 +297,38 @@
     tickClock();
     setInterval(tickClock, 1000);
 
-    // Tombol tambah disembunyikan saat daftar digulir ke bawah supaya
-    // tidak menutupi angka, lalu muncul lagi saat berhenti menggulir.
+    // Tombol tambah dan tab bar mengalah saat konten digulir ke bawah,
+    // lalu kembali saat digulir ke atas (tabBarMinimizeBehavior ala iOS).
     if (fab) {
       var lastY = window.scrollY || 0;
       var hideTimer = null;
+      var tabbarEl = document.getElementById('tabbar');
 
       function showFab() {
         fab.classList.remove('is-hidden');
+      }
+
+      function revealTabbar() {
+        if (tabbarEl) tabbarEl.classList.remove('is-minimized');
       }
 
       window.addEventListener(
         'scroll',
         function () {
           var y = window.scrollY || 0;
-          if (y > lastY + 6 && y > 120) fab.classList.add('is-hidden');
-          else if (y < lastY - 6) showFab();
+          var down = y > lastY + 6 && y > 120;
+          var up = y < lastY - 6;
+
+          if (down) fab.classList.add('is-hidden');
+          else if (up) showFab();
+
+          if (tabbarEl && window.innerWidth <= 860) {
+            if (down) tabbarEl.classList.add('is-minimized');
+            else if (up || y < 40) revealTabbar();
+          } else {
+            revealTabbar();
+          }
+
           lastY = y;
 
           clearTimeout(hideTimer);
@@ -326,6 +343,8 @@
       if (appRoot && appRoot.classList.contains('hidden')) return;
       App.render();
       window.scrollTo(0, 0);
+      var tb = document.getElementById('tabbar');
+      if (tb) tb.classList.remove('is-minimized');
     });
 
     window.addEventListener('resize', function () {

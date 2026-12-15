@@ -410,13 +410,15 @@
     var grabber = root.querySelector('.sheet-grabber');
     var modalHead = root.querySelector('.modal-head');
 
-    // Sheet yang isinya hanya menu pendek atau konfirmasi diletakkan lebih
-    // ke tengah layar, tidak tenggelam di bawah. Form tetap mengambang dari
-    // bawah dengan jarak aman.
+    // Sheet pendek (konfirmasi) lebih transparan dan diletakkan lebih ke
+    // tengah; sheet tinggi menjadi lebih pekat ala sheet iOS yang melebar
+    // penuh. Karena tinggi belum bisa diukur sebelum digambar, kelas ini
+    // dipasang di frame berikutnya.
     requestAnimationFrame(function () {
-      if (modalEl && modalEl.offsetHeight > 0 && modalEl.offsetHeight <= 300) {
-        backdrop.classList.add('is-short');
-      }
+      if (!modalEl || !modalEl.offsetHeight) return;
+      var h = modalEl.offsetHeight;
+      if (h <= 300) backdrop.classList.add('is-short');
+      else if (h >= window.innerHeight * 0.6) backdrop.classList.add('is-tall');
     });
 
     function close() {

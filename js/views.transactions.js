@@ -214,33 +214,113 @@
     if (App.motion) App.motion.enter(root);
   };
 
-  /* ---------- menu tambah ---------- */
+  /* ---------- menu tambah (bermorph dari tombol tambah) ---------- */
+
+  // Menutup menu "Catat apa?" dan mengembalikan bentuk tombol tambah.
+  App.closeAddMenu = function (restoreFocus) {
+    var root = document.getElementById('modal-root');
+    var menu = document.getElementById('add-menu');
+    var fab = document.getElementById('fab-add');
+
+    if (menu && menu.parentNode) menu.parentNode.removeChild(menu);
+    if (fab) fab.classList.remove('is-morphed');
+
+    if (App._addMenuKey) {
+      document.removeEventListener('keydown', App._addMenuKey);
+      App._addMenuKey = null;
+    }
+    if (App._addMenuOutside) {
+      document.removeEventListener('pointerdown', App._addMenuOutside, true);
+      App._addMenuOutside = null;
+    }
+
+    if (restoreFocus && fab && typeof fab.focus === 'function') {
+      try {
+        fab.focus({ preventScroll: true });
+      } catch (e) {
+        fab.focus();
+      }
+    }
+  };
 
   App.openAddMenu = function () {
-    ui.modal({
-      title: 'Catat apa?',
-      body:
-        '<div class="choose-list">' +
-        '<button type="button" class="choose-item" data-new="expense">' +
-        '<span class="choose-icon out">' + ui.icon('bag', 18) + '</span>' +
-        '<span class="choose-main"><strong>Belanja</strong><span>Barang yang dibeli</span></span>' +
-        '</button>' +
-        '<button type="button" class="choose-item" data-new="debt_payment">' +
-        '<span class="choose-icon pay">' + ui.icon('wallet', 18) + '</span>' +
-        '<span class="choose-main"><strong>Bayar hutang</strong><span>Ganti uang pribadi</span></span>' +
-        '</button>' +
-        '</div>',
-      actions: [{ label: 'Batal', variant: 'ghost' }],
-      onMount: function (root) {
-        root.querySelectorAll('[data-new]').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            var type = btn.getAttribute('data-new');
-            ui.closeModal();
-            App.openTransactionForm(null, type);
-          });
-        });
-      }
+    var root = document.getElementById('modal-root');
+    if (!root) return;
+
+    // Tekan lagi saat menu terbuka berarti menutup.
+    if (document.getElementById('add-menu')) {
+      App.closeAddMenu(true);
+      return;
+    }
+
+    ui.closeModal();
+
+    var fab = document.getElementById('fab-add');
+    root.innerHTML =
+      '<div class="add-menu" id="add-menu" role="menu" aria-label="Catat apa?">' +
+      '<button type="button" class="add-item" role="menuitem" data-new="expense">' +
+      '<span class="choose-icon out">' + ui.icon('bag', 18) + '</span>' +
+      '<span class="choose-main"><strong>Belanja</strong><span>Barang yang dibeli</span></span>' +
+      '</button>' +
+      '<button type="button" class="add-item" role="menuitem" data-new="debt_payment">' +
+      '<span class="choose-icon pay">' + ui.icon('wallet', 18) + '</span>' +
+      '<span class="choose-main"><strong>Bayar hutang</strong><span>Ganti uang pribadi</span></span>' +
+      '</button>' +
+      '</div>';
+
+    if (fab) fab.classList.add('is-morphed');
+
+    var menu = document.getElementById('add-menu');
+    menu.classList.add('pointer-open');
+
+    menu.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-new]');
+      if (!btn) return;
+      var type = btn.getAttribute('data-new');
+      App.closeAddMenu(false);
+      App.openTransactionForm(null, type);
     });
+
+    App._addMenuKey = function (e) {
+      if (e.key === 'Tab' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        menu.classList.remove('pointer-open');
+      }
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        App.closeAddMenu(true);
+        return;
+      }
+      var items = menu.querySelectorAll('.add-item');
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      e.preventDefault();
+      var idx = 0;
+      for (var i = 0; i < items.length; i++) if (items[i] === document.activeElement) idx = i;
+      var next = e.key === 'ArrowDown' ? idx + 1 : idx - 1;
+      if (next < 0) next = items.length - 1;
+      if (next >= items.length) next = 0;
+      items[next].focus();
+    };
+    document.addEventListener('keydown', App._addMenuKey);
+
+    // Klik di luar menu (dan di luar tombol tambah) menutup menu.
+    App._addMenuOutside = function (e) {
+      var m = document.getElementById('add-menu');
+      if (!m) return;
+      if (m.contains(e.target)) return;
+      if (fab && (e.target === fab || (e.target.closest && e.target.closest('#fab-add')))) return;
+      App.closeAddMenu(false);
+    };
+    setTimeout(function () {
+      document.addEventListener('pointerdown', App._addMenuOutside, true);
+    }, 0);
+
+    var first = menu.querySelector('.add-item');
+    if (first) {
+      setTimeout(function () {
+        var still = document.getElementById('add-menu');
+        if (still) first.focus();
+      }, 40);
+    }
   };
 
   /* ---------- form tambah / ubah ---------- */

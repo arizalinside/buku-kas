@@ -49,12 +49,19 @@
   --overlay: rgba(0, 0, 0, 0.32);
   --inverse: #ffffff;
 
-  --glass-bg: rgba(255, 255, 255, 0.66);
-  --glass-float: rgba(255, 255, 255, 0.58);
-  --glass-strong: rgba(255, 255, 255, 0.72);
+  --glass-bg: rgba(255, 255, 255, 0.56);
+  --glass-float: rgba(255, 255, 255, 0.46);
+  --glass-strong: rgba(255, 255, 255, 0.68);
+  --glass-sheet-half: rgba(255, 255, 255, 0.46);
+  --glass-sheet-full: rgba(255, 255, 255, 0.84);
+  --glass-rim: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.34),
+    rgba(255, 255, 255, 0) 46%
+  );
   --glass-border: rgba(255, 255, 255, 0.65);
   --glass-card-border: rgba(255, 255, 255, 0.6);
-  --tab-pill: rgba(255, 255, 255, 0.75);
+  --tab-pill: rgba(255, 255, 255, 0.72);
   --chip-active-bg: #e8e8ed;
   --glass-shadow: 0 12px 36px -16px rgba(31, 45, 80, 0.32),
     inset 0 1px 0 rgba(255, 255, 255, 0.7);
@@ -138,12 +145,19 @@
   --overlay: rgba(0, 0, 0, 0.55);
   --inverse: #062015;
 
-  --glass-bg: rgba(28, 28, 30, 0.62);
-  --glass-float: rgba(30, 30, 34, 0.56);
-  --glass-strong: rgba(38, 38, 41, 0.72);
+  --glass-bg: rgba(28, 28, 30, 0.52);
+  --glass-float: rgba(30, 30, 34, 0.46);
+  --glass-strong: rgba(38, 38, 41, 0.66);
+  --glass-sheet-half: rgba(38, 38, 41, 0.46);
+  --glass-sheet-full: rgba(34, 34, 37, 0.86);
+  --glass-rim: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.14),
+    rgba(255, 255, 255, 0) 46%
+  );
   --glass-border: rgba(255, 255, 255, 0.14);
   --glass-card-border: rgba(255, 255, 255, 0.12);
-  --tab-pill: rgba(255, 255, 255, 0.16);
+  --tab-pill: rgba(255, 255, 255, 0.18);
   --chip-active-bg: rgba(255, 255, 255, 0.16);
   --glass-shadow: 0 14px 40px -16px rgba(0, 0, 0, 0.8),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
@@ -323,9 +337,10 @@ body.is-syncing::before {
   flex: 0 0 var(--sidebar-w);
   margin: var(--s-3) 0 var(--s-3) var(--s-3);
   height: calc(100vh - 24px);
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(36px) saturate(140%);
-  backdrop-filter: blur(36px) saturate(140%);
+  background-color: var(--glass-bg);
+  background-image: var(--glass-rim);
+  -webkit-backdrop-filter: blur(40px) saturate(150%);
+  backdrop-filter: blur(40px) saturate(150%);
   border: 0.5px solid var(--glass-border);
   border-radius: 26px;
   box-shadow: var(--glass-shadow);
@@ -367,21 +382,11 @@ body.is-syncing::before {
   left: 0;
   right: 0;
   height: 0;
-  border-radius: 11px;
-  background: var(--tab-pill);
-  border: 0.5px solid var(--glass-border);
-  box-shadow: 0 3px 10px rgba(20, 30, 60, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  pointer-events: none;
-}
-
-.nav-indicator::after {
-  content: '';
-  position: absolute;
-  inset: 1px 2px auto 2px;
-  height: 42%;
-  border-radius: inherit;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0));
+  border-radius: 14px;
+  background-color: var(--tab-pill);
+  background-image: var(--glass-rim);
+  box-shadow: 0 1px 4px rgba(20, 30, 60, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
   pointer-events: none;
 }
 
@@ -394,7 +399,7 @@ body.is-syncing::before {
   gap: var(--s-3);
   padding: 9px 10px;
   border: 0;
-  border-radius: 11px;
+  border-radius: 14px;
   background: none;
   cursor: pointer;
   width: 100%;
@@ -470,16 +475,36 @@ body.is-syncing::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(36px) saturate(140%);
-  backdrop-filter: blur(36px) saturate(140%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 68%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 68%, transparent 100%);
+  background-color: var(--glass-bg);
+  background-image: var(--glass-rim);
+  -webkit-backdrop-filter: blur(40px) saturate(150%);
+  backdrop-filter: blur(40px) saturate(150%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
   opacity: 0;
   transition: opacity 0.3s ease;
 }
 
-.topbar.is-scrolled::before {
+/* Pita scroll edge effect di bawah topbar: konten memudar dan memburam
+   tepat sebelum lewat di bawah bar, seperti scroll edge effect iOS. */
+.topbar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 18px;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.topbar.is-scrolled::before,
+.topbar.is-scrolled::after {
   opacity: 1;
 }
 
@@ -1833,6 +1858,82 @@ body.is-syncing::before {
   color: var(--ink-muted);
 }
 
+/* ---------- menu tambah yang tumbuh dari tombol tambah ---------- */
+
+.add-menu {
+  position: fixed;
+  z-index: 70;
+  right: var(--s-5);
+  bottom: calc(var(--s-6) + 58px + 12px);
+  width: 264px;
+  padding: 6px;
+  display: grid;
+  gap: 2px;
+  border-radius: 24px;
+  border: 0.5px solid var(--glass-border);
+  background-color: var(--glass-strong);
+  background-image: var(--glass-rim);
+  -webkit-backdrop-filter: blur(44px) saturate(150%);
+  backdrop-filter: blur(44px) saturate(150%);
+  box-shadow: var(--shadow-overlay);
+  transform-origin: bottom right;
+  animation: add-menu-in 0.36s var(--spring);
+}
+
+@keyframes add-menu-in {
+  from {
+    opacity: 0;
+    transform: translate(12px, 24px) scale(0.4);
+    border-radius: 999px;
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+    border-radius: 24px;
+  }
+}
+
+.add-item {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  border-radius: 18px;
+  padding: 12px;
+  cursor: pointer;
+  color: var(--ink);
+  transition: background-color 0.18s linear, transform 0.25s var(--spring);
+}
+
+.add-item:hover {
+  background: var(--hover);
+}
+
+.add-item:active {
+  transform: scale(0.98);
+}
+
+.add-item:focus-visible {
+  box-shadow: var(--focus);
+}
+
+/* Saat menu dibuka lewat sentuhan atau klik, cincin fokus tidak perlu
+   muncul dulu sampai pengguna berpindah dengan keyboard. */
+.add-menu.pointer-open .add-item:focus-visible {
+  box-shadow: none;
+}
+
+/* Tombol tambah melebur ke menu, lalu kembali saat menu ditutup. */
+.fab.is-morphed {
+  opacity: 0;
+  transform: scale(0.55) translateY(12px);
+  pointer-events: none;
+}
+
 /* ---------- modal / sheet ---------- */
 
 .modal-backdrop {
@@ -1857,9 +1958,10 @@ body.is-syncing::before {
 }
 
 .modal {
-  background: var(--glass-strong);
-  -webkit-backdrop-filter: blur(44px) saturate(140%);
-  backdrop-filter: blur(44px) saturate(140%);
+  background-color: var(--glass-strong);
+  background-image: var(--glass-rim);
+  -webkit-backdrop-filter: blur(44px) saturate(150%);
+  backdrop-filter: blur(44px) saturate(150%);
   border: 0.5px solid var(--glass-border);
   border-radius: var(--r-overlay);
   width: 100%;
@@ -1869,6 +1971,16 @@ body.is-syncing::before {
   flex-direction: column;
   box-shadow: var(--shadow-overlay);
   animation: modal-in 0.36s var(--spring);
+  transition: background-color 0.28s ease;
+}
+
+/* Sheet pendek lebih tembus pandang, sheet penuh lebih pekat ala iOS. */
+.modal-backdrop.is-short .modal {
+  background-color: var(--glass-sheet-half);
+}
+
+.modal-backdrop.is-tall .modal {
+  background-color: var(--glass-sheet-full);
 }
 
 @keyframes modal-in {
@@ -2322,15 +2434,25 @@ code {
   left: var(--s-3);
   right: var(--s-3);
   bottom: calc(var(--s-3) + env(safe-area-inset-bottom));
-  background: var(--glass-float);
-  -webkit-backdrop-filter: blur(40px) saturate(140%);
-  backdrop-filter: blur(40px) saturate(140%);
+  background-color: var(--glass-float);
+  background-image: var(--glass-rim);
+  -webkit-backdrop-filter: blur(44px) saturate(150%);
+  backdrop-filter: blur(44px) saturate(150%);
   border: 0.5px solid var(--glass-border);
   border-radius: var(--r-round);
   box-shadow: var(--glass-shadow);
   padding: 4px 6px;
   gap: 2px;
   z-index: 30;
+  transform-origin: bottom center;
+  transition: transform 0.35s var(--spring), opacity 0.25s linear;
+}
+
+/* Tab bar mengalah saat konten digulir ke bawah, lalu kembali penuh saat
+   digulir ke atas (tabBarMinimizeBehavior ala iOS). */
+.tabbar.is-minimized {
+  transform: translateY(14px) scale(0.88);
+  opacity: 0.92;
 }
 
 /* Scroll edge effect di atas tab bar: konten memudar dan memburam halus
@@ -2359,20 +2481,10 @@ code {
   width: 0;
   height: calc(100% - 8px);
   border-radius: var(--r-round);
-  background: var(--tab-pill);
-  border: 0.5px solid var(--glass-border);
-  box-shadow: 0 3px 10px rgba(20, 30, 60, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  pointer-events: none;
-}
-
-.tab-indicator::after {
-  content: '';
-  position: absolute;
-  inset: 1px 4px auto 4px;
-  height: 42%;
-  border-radius: inherit;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0));
+  background-color: var(--tab-pill);
+  background-image: var(--glass-rim);
+  box-shadow: 0 1px 4px rgba(20, 30, 60, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
   pointer-events: none;
 }
 
@@ -2388,7 +2500,7 @@ code {
   padding: 6px 2px;
   font-size: 0.6875rem;
   font-weight: 500;
-  color: var(--ink-muted);
+  color: var(--ink-soft);
   border: 0;
   border-radius: var(--r-round);
   background: transparent;
@@ -2415,6 +2527,14 @@ code {
 
 .tab-item.active .nav-icon {
   color: var(--leaf-strong);
+}
+
+/* Ikon menu aktif sedikit terisi seperti symbol fill di iOS. */
+.nav-item.active .nav-icon svg,
+.tab-item.active .nav-icon svg {
+  fill: currentColor;
+  fill-opacity: 0.18;
+  stroke-width: 2.05;
 }
 
 .tab-label {
@@ -2528,6 +2648,12 @@ code {
     right: var(--s-4);
     width: 56px;
     height: 56px;
+  }
+
+  .add-menu {
+    right: var(--s-4);
+    bottom: calc(84px + env(safe-area-inset-bottom) + 56px + 10px);
+    width: min(264px, calc(100vw - 32px));
   }
 
   /* semua kontrol sentuh minimal 44px */
@@ -2857,12 +2983,22 @@ code {
 @media (prefers-reduced-transparency: reduce) {
   .sidebar,
   .topbar::before,
+  .topbar::after,
   .tabbar,
   .modal,
   .chart-tip,
-  .toast {
+  .toast,
+  .add-menu {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
+  }
+
+  .add-menu {
+    background: var(--surface);
+  }
+
+  .topbar::after {
+    display: none;
   }
 
   .tabbar::before {
