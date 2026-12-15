@@ -20,7 +20,7 @@
 
   /* Latar: foto pemandangan. Scrim sewarna tema di atasnya menjaga kontras
      teks. Warna ambient hanya cadangan bila foto gagal termuat. */
-  --wallpaper: url('../assets/glass/wallpaper.jpg');
+  --wallpaper: url('../assets/glass/bg-puncak-bogor.jpg');
   --wallpaper-scrim: rgba(255, 255, 255, 0);
   --ambient-a: #8ec5ff;
   --ambient-b: #8fe8c8;
@@ -68,6 +68,12 @@
   --glass-soft: rgba(255, 255, 255, 0.06);
   --glass-sheet-half: rgba(255, 255, 255, 0.55);
   --glass-sheet-full: rgba(255, 255, 255, 0.78);
+
+  /* Panel di dalam kartu (kaca bertumpuk) memakai glassmorphism: isi lebih
+     pekat dan blur, bukan kaca WebGL yang transparan. */
+  --nested-bg: rgba(255, 255, 255, 0.55);
+  --nested-border: rgba(255, 255, 255, 0.72);
+  --nested-shadow: 0 6px 18px -10px rgba(15, 30, 60, 0.28);
 
   /* Sheen: kilau tipis dari atas, bukan lapisan putih merata. */
   --glass-rim: linear-gradient(
@@ -167,7 +173,7 @@
 
   --ink: #ffffff;
   --ink-soft: #dedee2;
-  --ink-muted: #b4b4b9;
+  --ink-muted: #c6c6cb;
 
   --rule: rgba(255, 255, 255, 0.14);
   --rule-strong: rgba(255, 255, 255, 0.24);
@@ -201,6 +207,10 @@
   --glass-soft: rgba(255, 255, 255, 0.05);
   --glass-sheet-half: rgba(30, 32, 36, 0.84);
   --glass-sheet-full: rgba(26, 28, 32, 0.92);
+
+  --nested-bg: rgba(255, 255, 255, 0.09);
+  --nested-border: rgba(255, 255, 255, 0.18);
+  --nested-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.5);
   --glass-rim: linear-gradient(
     180deg,
     rgba(255, 255, 255, 0.14),
@@ -325,14 +335,20 @@ body.glass-webgl .glass-canvas {
   display: block;
 }
 
+/* Kanvas depan untuk kaca chrome (sidebar, jam, kontrol, panel, tab bar):
+   di atas konten, di bawah elemen chrome itu sendiri, transparan di luar
+   panel kaca. */
+.glass-canvas-front {
+  z-index: 15;
+}
+
 /* Saat kaca digambar WebGL, kartu dan panel tidak perlu kaca CSS lagi:
    latarnya dibuat tembus pandang supaya kanvas terlihat di bawah teks.
    Border, bayangan, dan cincin CSS dimatikan karena shader sudah
    menggambar rim, specular, dan shadow-nya sendiri. */
 body.glass-webgl .card,
 body.glass-webgl .today,
-body.glass-webgl .auth-box,
-body.glass-webgl .empty {
+body.glass-webgl .auth-box {
   background-color: transparent;
   background-image: none;
   -webkit-backdrop-filter: none;
@@ -344,6 +360,17 @@ body.glass-webgl .empty {
 body.glass-webgl .card::after,
 body.glass-webgl .today::after {
   display: none;
+}
+
+/* Tombol, chip, segmen, dan tombol teks yang dirender sebagai pane kaca
+   WebGL: latar CSS-nya dikosongkan supaya kaca kanvas terlihat. */
+body.glass-webgl .gl-pane {
+  background-color: transparent;
+  background-image: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: transparent;
+  box-shadow: none;
 }
 
 /* Bila WebGL tidak aktif (cadangan), kartu memakai kaca CSS lebih pekat
@@ -376,6 +403,12 @@ body:not(.glass-webgl) .auth-box {
   background-color: var(--glass-bg);
 }
 
+/* Jam yang jadi pane kaca WebGL harus transparan di atas kanvas depan,
+   mengalahkan isi kaca CSS di atas. */
+body.glass-webgl .clock.gl-pane {
+  background-color: transparent;
+}
+
 /* ---------- panel kontrol kaca (Liquid Glass) ---------- */
 
 .glass-toggle {
@@ -393,10 +426,29 @@ body:not(.glass-webgl) .auth-box {
   color: var(--ink);
 }
 
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+@keyframes glass-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .glass-panel {
   position: fixed;
   top: 58px;
-  right: 20px;
+  right: 16px;
   z-index: 55;
   width: 288px;
   max-height: calc(100vh - 84px);
@@ -406,11 +458,13 @@ body:not(.glass-webgl) .auth-box {
   border: 1px solid var(--glass-stroke);
   background-color: var(--glass-strong);
   background-image: var(--glass-rim);
-  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
-  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  -webkit-backdrop-filter: blur(var(--lg-blur, 2px)) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(var(--lg-blur, 2px)) saturate(200%) brightness(1.1);
   box-shadow: var(--glass-rim-line-sm), var(--glass-chroma), var(--glass-shadow);
   color: var(--ink);
   font-size: 0.8125rem;
+  transform-origin: top right;
+  animation: glass-panel-in 0.24s var(--spring);
 }
 
 .glass-panel-head {
@@ -542,12 +596,10 @@ body:not(.glass-webgl) .auth-box {
 
 @media (max-width: 860px) {
   .glass-panel {
-    top: auto;
-    left: 12px;
+    top: 54px;
     right: 12px;
-    width: auto;
-    bottom: calc(96px + env(safe-area-inset-bottom));
-    max-height: 56vh;
+    width: min(300px, calc(100vw - 24px));
+    max-height: calc(100vh - 140px);
   }
 }
 
@@ -682,6 +734,7 @@ body.is-syncing::before {
   gap: var(--s-6);
   position: sticky;
   top: var(--s-3);
+  z-index: 25;
 }
 
 .brand {
@@ -2779,10 +2832,40 @@ code {
   margin-top: calc(-1 * var(--s-2));
 }
 
-.auth-row {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: calc(-1 * var(--s-2));
+.field-wrap {
+  position: relative;
+  display: block;
+}
+
+.field-wrap input {
+  padding-right: 48px;
+}
+
+.field-eye {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-muted);
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.18s linear, background-color 0.18s linear;
+}
+
+.field-eye:hover {
+  color: var(--ink);
+}
+
+.field-eye:active {
+  background-color: var(--glass-control-hover, rgba(120, 120, 128, 0.12));
 }
 
 .big-field {
@@ -2940,11 +3023,6 @@ code {
 
 /* Tab bar mengalah saat konten digulir ke bawah, lalu kembali penuh saat
    digulir ke atas (tabBarMinimizeBehavior ala iOS). */
-.tabbar.is-minimized {
-  transform: translateY(14px) scale(0.88);
-  opacity: 0.92;
-}
-
 /* Scroll edge effect di atas tab bar: konten memudar dan memburam halus
    tepat sebelum bertemu kaca. */
 .tabbar::before {
@@ -3197,6 +3275,78 @@ code {
   box-shadow: none;
 }
 
+/* ---------- panel kaca di dalam kartu: glassmorphism ---------- */
+
+.empty,
+.summary-line,
+.chart-summary,
+.note-box,
+.hint,
+.auth-notice {
+  background-color: var(--nested-bg);
+  background-image: var(--glass-rim-sm);
+  -webkit-backdrop-filter: blur(var(--lg-blur, 2px)) saturate(160%);
+  backdrop-filter: blur(var(--lg-blur, 2px)) saturate(160%);
+  border: 1px solid var(--nested-border);
+  border-radius: 14px;
+  box-shadow: var(--nested-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  max-width: 100%;
+  min-width: 0;
+}
+
+.card > *,
+.today > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Semua permukaan kaca CSS mengikuti slider Blur dan nilai kontrol lain
+   lewat variabel --lg-blur, --glass-rim-line, --glass-shadow, dan token
+   isi kaca yang dihitung ulang oleh js/glass-webgl.js. */
+.sidebar,
+.tabbar,
+.modal,
+.add-menu,
+.chart-tip,
+.toast,
+.glass-panel,
+.glass-toggle,
+.btn,
+.big-btn,
+.text-btn,
+.chip,
+.input,
+.search input,
+.field input,
+.field select,
+.date-wrap .date-text,
+.amount-input,
+.big-field input,
+.segmented,
+.seg-indicator,
+.choose-item,
+.clock,
+.tag,
+.tx-icon,
+.choose-icon,
+.acc-icon,
+.setup-step > span,
+.fab,
+.empty,
+.summary-line,
+.chart-summary,
+.note-box,
+.hint,
+.auth-notice {
+  -webkit-backdrop-filter: blur(var(--lg-blur, 2px)) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(var(--lg-blur, 2px)) saturate(200%) brightness(1.1);
+}
+
+.topbar::before {
+  -webkit-backdrop-filter: blur(calc(10px + var(--lg-blur, 2px)));
+  backdrop-filter: blur(calc(10px + var(--lg-blur, 2px)));
+}
+
 /* ---------- layar kecil ---------- */
 
 @media (max-width: 900px) {
@@ -3210,43 +3360,6 @@ code {
   body {
     -webkit-text-size-adjust: 100%;
     font-size: 1.0625rem;
-  }
-
-  /* Di layar kecil blur diturunkan supaya tetap ringan. */
-  .card,
-  .today,
-  .auth-box,
-  .empty,
-  .summary-line,
-  .chart-summary,
-  .note-box,
-  .hint,
-  .auth-notice {
-    -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
-    backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
-  }
-
-  .btn,
-  .big-btn,
-  .text-btn,
-  .chip,
-  .input,
-  .search input,
-  .field input,
-  .field select,
-  .date-wrap .date-text,
-  .amount-input,
-  .big-field input,
-  .segmented,
-  .seg-indicator,
-  .choose-item,
-  .tx-icon,
-  .choose-icon,
-  .acc-icon,
-  .tag,
-  .clock {
-    -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
-    backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   }
 
   .text-btn {

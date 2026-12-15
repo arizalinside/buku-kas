@@ -5,10 +5,14 @@
    melengkung (hukum Snell), blur sampling, sorot specular,
    shadow dalam, dan tint. Tanpa Three.js.
 
-   Cara kerja di aplikasi ini: satu canvas WebGL penuh layar
-   menggambar wallpaper + scrim + semua panel kaca (kartu dan
-   panel besar) yang sedang tampil. Elemen DOM-nya dibuat
-   transparan sehingga kaca di kanvas terlihat di bawah teks.
+   Cara kerja di aplikasi ini: dua canvas WebGL penuh layar.
+   Kanvas belakang menggambar wallpaper + scrim + panel konten
+   (kartu, panel besar, tombol). Kanvas depan (transparan di luar
+   panel) menggambar kaca chrome: sidebar, jam, kontrol, panel
+   pengaturan, dan tab bar, supaya tidak tertutup kartu saat
+   digulir. Semua memakai shader dan nilai slider yang sama.
+   Elemen DOM-nya dibuat transparan sehingga kaca di kanvas
+   terlihat di bawah teks.
 
    Bila WebGL tidak tersedia atau Reduce Transparency aktif,
    kanvas tidak dipakai dan CSS kaca biasa tetap berlaku.
@@ -18,14 +22,25 @@
 
   var App = (window.App = window.App || {});
 
-  var MAX_PANES = 16;
-  var PANE_SELECTOR = '.card, .today, .auth-box, .empty';
+  var MAX_PANES = 32;
+  var SMALL_PANES = '.btn:not(.btn-primary):not(.btn-danger), .big-btn:not(.primary), .chip:not(.active), .text-btn, .seg';
+  var BIG_PANES = '.card, .today, .auth-box, .segmented';
+  // Kaca chrome (sidebar, jam, kontrol, panel, tab bar) digambar di kanvas
+  // depan di atas konten supaya tidak tertutup kartu saat digulir.
+  var CHROME_PANES = '.glass-panel, .sidebar, .tabbar, .clock, .glass-toggle';
   var BACKGROUNDS = [
-    { id: 'fjord', label: 'Fjord', url: 'assets/glass/wallpaper.jpg' },
-    { id: 'danau', label: 'Danau', url: 'assets/glass/bg-1018.jpg' },
-    { id: 'air-terjun', label: 'Air terjun', url: 'assets/glass/bg-1039.jpg' },
-    { id: 'hutan', label: 'Hutan', url: 'assets/glass/bg-1044.jpg' }
+    { id: 'puncak-bogor', label: 'Puncak Bogor', url: 'assets/glass/bg-puncak-bogor.jpg' },
+    { id: 'puncak-pangalengan', label: 'Puncak Pangalengan', url: 'assets/glass/bg-puncak-pangalengan.jpg' },
+    { id: 'puncak-ciwidey', label: 'Puncak Ciwidey', url: 'assets/glass/bg-puncak-ciwidey.jpg' },
+    { id: 'kebun-teh', label: 'Kebun Teh', url: 'assets/glass/bg-kebun-teh.jpg' }
   ];
+  // Latar lama yang tersimpan di perangkat dipetakan ke preset baru.
+  var OLD_BACKGROUNDS = {
+    'assets/glass/wallpaper.jpg': 'assets/glass/bg-puncak-bogor.jpg',
+    'assets/glass/bg-1018.jpg': 'assets/glass/bg-puncak-pangalengan.jpg',
+    'assets/glass/bg-1039.jpg': 'assets/glass/bg-puncak-ciwidey.jpg',
+    'assets/glass/bg-1044.jpg': 'assets/glass/bg-kebun-teh.jpg'
+  };
   var DEFAULT_BG = BACKGROUNDS[0].url;
   var BG_KEY = 'kasbuku.glass.bg.v1';
   var currentBg = DEFAULT_BG;
@@ -45,6 +60,96 @@
   var dirty = false;
   var toggleBtn = null;
   var panelEl = null;
+  var cssProps = [];
+
+  function setCssVar(name, value) {
+    document.documentElement.style.setProperty(name, value);
+    if (cssProps.indexOf(name) === -1) cssProps.push(name);
+  }
+
+  function clearCssVars() {
+    cssProps.forEach(function (n) {
+      document.documentElement.style.removeProperty(n);
+    });
+    cssProps = [];
+  }
+
+  // Menerapkan nilai kontrol ke semua permukaan kaca CSS (sidebar, tab bar,
+  // topbar, modal, tombol, input): blur, tint, kekuatan rim (specular/IOR/
+  // ketebalan/bezel), dan bayangan.
+  function syncCssFromLook() {
+    var dark = (document.documentElement.getAttribute('data-theme') || 'light') === 'dark';
+    var t = Math.max(0, Math.min(1, LOOK.tint));
+
+    function tinted(rgb, a) {
+      var alpha = (1 - t) * a + t;
+      if (alpha < 0.001) return 'rgba(' + rgb.join(',') + ',0)';
+      var c = rgb.map(function (ch) {
+        return Math.round(((1 - t) * a * ch + t * 255) / alpha);
+      });
+      return 'rgba(' + c.join(',') + ',' + Math.round(alpha * 1000) / 1000 + ')';
+    }
+
+    var W = [255, 255, 255];
+    var fills;
+    if (!dark) {
+      fills = {
+        '--glass-bg': tinted(W, 0.62),
+        '--glass-float': tinted(W, 0.58),
+        '--glass-strong': tinted(W, 0.62),
+        '--glass-control': tinted(W, 0.62),
+        '--glass-control-hover': tinted(W, 0.7),
+        '--glass-control-strong': tinted(W, 0.78),
+        '--glass-soft': tinted(W, 0.06),
+        '--glass-sheet-half': tinted(W, 0.55),
+        '--glass-sheet-full': tinted(W, 0.78)
+      };
+    } else {
+      fills = {
+        '--glass-bg': tinted([26, 28, 32], 0.84),
+        '--glass-float': tinted([26, 28, 32], 0.82),
+        '--glass-strong': tinted([28, 30, 34], 0.86),
+        '--glass-control': tinted(W, 0.04),
+        '--glass-control-hover': tinted(W, 0.07),
+        '--glass-control-strong': tinted(W, 0.12),
+        '--glass-soft': tinted(W, 0.05),
+        '--glass-sheet-half': tinted([30, 32, 36], 0.84),
+        '--glass-sheet-full': tinted([26, 28, 32], 0.92)
+      };
+    }
+    Object.keys(fills).forEach(function (k) { setCssVar(k, fills[k]); });
+
+    setCssVar('--lg-blur', Math.max(0, LOOK.blur) + 'px');
+
+    var spec = Math.max(0, LOOK.specular) / 0.55;
+    var rimBoost = 0.7 + (LOOK.ior - 1) * 0.12 + LOOK.thickness * 0.001;
+    var a = Math.max(0, Math.min(2, spec * rimBoost));
+    var spread = Math.max(1, 2 + LOOK.bezel / 15);
+    var glow = Math.max(1, LOOK.bezel / 7.5);
+    var spreadSm = Math.max(1, spread / 2);
+    var glowSm = Math.max(1, glow / 1.6);
+    var sh = Math.max(0, Math.min(1, LOOK.shadow / 0.5));
+
+    function al(base) {
+      return Math.max(0, Math.min(1, base * a)).toFixed(3);
+    }
+
+    if (!dark) {
+      setCssVar('--glass-rim-line',
+        'inset ' + spread + 'px ' + spread + 'px 0px -' + spread + 'px rgba(255,255,255,' + al(0.7) + '), inset 0 0 ' + glow + 'px 1px rgba(255,255,255,' + al(0.7) + ')');
+      setCssVar('--glass-rim-line-sm',
+        'inset ' + spreadSm + 'px ' + spreadSm + 'px 0px -' + spreadSm + 'px rgba(255,255,255,' + al(0.75) + '), inset 0 0 ' + glowSm + 'px 0.5px rgba(255,255,255,' + al(0.65) + ')');
+      setCssVar('--glass-shadow',
+        '0 ' + Math.round(12 + (spread - 6)) + 'px ' + Math.round(30 + glow) + 'px -14px rgba(15,30,60,' + (0.34 * sh).toFixed(3) + ')');
+    } else {
+      setCssVar('--glass-rim-line',
+        'inset ' + spread + 'px ' + spread + 'px 0px -' + spread + 'px rgba(255,255,255,' + al(0.34) + '), inset 0 0 ' + glow + 'px 1px rgba(255,255,255,' + al(0.2) + ')');
+      setCssVar('--glass-rim-line-sm',
+        'inset ' + spreadSm + 'px ' + spreadSm + 'px 0px -' + spreadSm + 'px rgba(255,255,255,' + al(0.36) + '), inset 0 0 ' + glowSm + 'px 0.5px rgba(255,255,255,' + al(0.22) + ')');
+      setCssVar('--glass-shadow',
+        '0 0 0 0.5px rgba(0,0,0,' + (0.35 * sh).toFixed(3) + '), 0 ' + Math.round(16 + (spread - 6)) + 'px ' + Math.round(40 + glow) + 'px -20px rgba(0,0,0,' + (0.65 * sh).toFixed(3) + ')');
+    }
+  }
 
   // Rentang tiap slider diambil dari webgl.html di repo itu.
   var SPEC = [
@@ -99,18 +204,14 @@
   // luminance bagian terang kaca ke maksimum ini (skala di ruang linear).
   var MAX_LUM_DARK = 0.045;
 
-  var canvas = null;
-  var gl = null;
-  var program = null;
-  var buffer = null;
-  var texture = null;
+  var back = null;
+  var front = null;
   var bgAspect = 1.5;
   var ready = false;
   var running = false;
   var lastSig = '';
   var lastTheme = null;
   var scrim = [1, 1, 1, 0.62];
-  var uniforms = {};
   var reduceQuery = null;
 
   var VERT = [
@@ -141,6 +242,7 @@
     'uniform float uShadow;',
     'uniform float uMinLum;',
     'uniform float uMaxLum;',
+    'uniform float uFront;',
 
     'float sdRound(vec2 p, vec2 h, float r) {',
     '  vec2 q = abs(p) - h + r;',
@@ -191,6 +293,7 @@
     '  vec3 base = sampleScene(uv0);',
     '  vec3 col = base;',
     '  float shadow = 0.0;',
+    '  float paneAlpha = 0.0;',
     '  bool hit = false;',
 
     '  for (int i = 0; i < ' + MAX_PANES + '; i++) {',
@@ -253,8 +356,8 @@
     '          c = pow(lc, vec3(1.0 / 2.2));',
     '        }',
     '      }',
-    '      float alpha = smoothstep(0.0, 1.5, distFromEdge);',
-    '      col = mix(base, c, alpha);',
+    '      paneAlpha = smoothstep(0.0, 1.5, distFromEdge);',
+    '      col = (uFront > 0.5) ? c : mix(base, c, paneAlpha);',
     '      hit = true;',
     '      break;',
     '    } else {',
@@ -264,6 +367,16 @@
     '    }',
     '  }',
 
+    // Kanvas depan: hanya pane kaca yang digambar, sisanya transparan,
+    // supaya kaca chrome bisa berada di atas kartu tanpa menutup layar.
+    '  if (uFront > 0.5) {',
+    '    if (hit) {',
+    '      gl_FragColor = vec4(col * paneAlpha, paneAlpha);',
+    '    } else {',
+    '      gl_FragColor = vec4(0.0, 0.0, 0.0, shadow * uShadow * 0.45);',
+    '    }',
+    '    return;',
+    '  }',
     '  if (!hit) {',
     '    col = base * (1.0 - shadow * uShadow * 0.45);',
     '  }',
@@ -285,45 +398,81 @@
     ];
   }
 
-  function compile(type, src) {
-    var sh = gl.createShader(type);
-    gl.shaderSource(sh, src);
-    gl.compileShader(sh);
-    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-      console.warn('Glass WebGL: shader gagal', gl.getShaderInfoLog(sh));
-      gl.deleteShader(sh);
+  function compile(g, type, src) {
+    var sh = g.createShader(type);
+    g.shaderSource(sh, src);
+    g.compileShader(sh);
+    if (!g.getShaderParameter(sh, g.COMPILE_STATUS)) {
+      console.warn('Glass WebGL: shader gagal', g.getShaderInfoLog(sh));
+      g.deleteShader(sh);
       return null;
     }
     return sh;
   }
 
-  function buildProgram() {
-    var vs = compile(gl.VERTEX_SHADER, VERT);
-    var fs = compile(gl.FRAGMENT_SHADER, FRAG);
-    if (!vs || !fs) return false;
-    var prog = gl.createProgram();
-    gl.attachShader(prog, vs);
-    gl.attachShader(prog, fs);
-    gl.bindAttribLocation(prog, 0, 'aPos');
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-      console.warn('Glass WebGL: link gagal', gl.getProgramInfoLog(prog));
-      return false;
+  function buildProgram(g) {
+    var vs = compile(g, g.VERTEX_SHADER, VERT);
+    var fs = compile(g, g.FRAGMENT_SHADER, FRAG);
+    if (!vs || !fs) return null;
+    var prog = g.createProgram();
+    g.attachShader(prog, vs);
+    g.attachShader(prog, fs);
+    g.bindAttribLocation(prog, 0, 'aPos');
+    g.linkProgram(prog);
+    if (!g.getProgramParameter(prog, g.LINK_STATUS)) {
+      console.warn('Glass WebGL: link gagal', g.getProgramInfoLog(prog));
+      return null;
     }
-    program = prog;
-    gl.useProgram(program);
+    return prog;
+  }
 
+  function createState(canvasEl, opts, isFront) {
+    var g = canvasEl.getContext('webgl', opts) || canvasEl.getContext('experimental-webgl', opts);
+    if (!g) return null;
+    var prog = buildProgram(g);
+    if (!prog) return null;
+    g.useProgram(prog);
+
+    var u = {};
     [
       'uRes', 'uBg', 'uBgAspect', 'uScrim', 'uCount', 'uPanes', 'uRadii',
-      'uBezel', 'uThickness', 'uIOR', 'uBlur', 'uSpecular', 'uTint', 'uShadow', 'uMinLum', 'uMaxLum'
+      'uBezel', 'uThickness', 'uIOR', 'uBlur', 'uSpecular', 'uTint', 'uShadow',
+      'uMinLum', 'uMaxLum', 'uFront'
     ].forEach(function (name) {
-      uniforms[name] = gl.getUniformLocation(program, name);
+      u[name] = g.getUniformLocation(prog, name);
     });
-    return true;
+
+    var buf = g.createBuffer();
+    g.bindBuffer(g.ARRAY_BUFFER, buf);
+    g.bufferData(
+      g.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+      g.STATIC_DRAW
+    );
+
+    return {
+      canvas: canvasEl,
+      gl: g,
+      program: prog,
+      buffer: buf,
+      texture: null,
+      uniforms: u,
+      front: !!isFront
+    };
   }
 
   function setCssWallpaper(url) {
-    document.documentElement.style.setProperty('--wallpaper', 'url("' + String(url).replace(/"/g, '\\"') + '")');
+    var u = String(url);
+    // Jalur relatif harus jadi URL absolut: variabel CSS dipakai dari
+    // css/styles.css, jadi url() relatif akan mengarah ke folder css/.
+    if (!/^(data:|blob:|https?:|file:|\/)/i.test(u)) {
+      try {
+        u = new URL(u, document.baseURI).href;
+      } catch (e) {
+        /* biarkan apa adanya */
+      }
+    }
+    document.documentElement.style.setProperty('--wallpaper', 'url("' + u.replace(/"/g, '\\"') + '")');
   }
 
   function setMsg(text) {
@@ -340,6 +489,18 @@
     }
   }
 
+  function uploadTexture(st, img) {
+    var g = st.gl;
+    if (!st.texture) st.texture = g.createTexture();
+    g.bindTexture(g.TEXTURE_2D, st.texture);
+    g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, false);
+    g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, img);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
+  }
+
   function loadImageTexture(url) {
     return new Promise(function (resolve) {
       var img = new Image();
@@ -347,15 +508,9 @@
       img.onload = function () {
         try {
           bgAspect = img.naturalWidth / img.naturalHeight || 1.5;
-          if (!texture) texture = gl.createTexture();
-          gl.bindTexture(gl.TEXTURE_2D, texture);
-          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-          resolve(true);
+          if (back) uploadTexture(back, img);
+          if (front) uploadTexture(front, img);
+          resolve(!!(back && back.texture));
         } catch (err) {
           resolve(false);
         }
@@ -393,39 +548,82 @@
   function storedBackground() {
     try {
       var v = localStorage.getItem(BG_KEY);
-      if (v) return v;
+      if (v) {
+        if (OLD_BACKGROUNDS[v]) {
+          v = OLD_BACKGROUNDS[v];
+          localStorage.setItem(BG_KEY, v);
+        }
+        return v;
+      }
     } catch (e) {
       /* diabaikan */
     }
     return DEFAULT_BG;
   }
 
-  function collectPanes() {
-    var nodes = document.querySelectorAll(PANE_SELECTOR);
-    var panes = [];
-    var radii = [];
+  var markedPanes = [];
+
+  function setMarked(list) {
+    for (var i = 0; i < markedPanes.length; i++) {
+      if (list.indexOf(markedPanes[i]) === -1) markedPanes[i].classList.remove('gl-pane');
+    }
+    for (var j = 0; j < list.length; j++) list[j].classList.add('gl-pane');
+    markedPanes = list;
+  }
+
+  function collectFrom(selectors) {
     var vw = window.innerWidth;
     var vh = window.innerHeight;
+    var chosen = [];
+    var panes = [];
+    var radii = [];
 
-    for (var i = 0; i < nodes.length && radii.length < MAX_PANES; i++) {
-      var el = nodes[i];
-      var cs = getComputedStyle(el);
-      if (cs.display === 'none' || cs.visibility === 'hidden') continue;
-      if (parseFloat(cs.opacity) < 0.05) continue;
-      var r = el.getBoundingClientRect();
-      if (r.width < 12 || r.height < 12) continue;
-      if (r.right < -2 || r.bottom < -2 || r.left > vw + 2 || r.top > vh + 2) continue;
-      var rad = parseFloat(cs.borderTopLeftRadius) || 0;
-      panes.push(r.left, r.top, r.width, r.height);
-      radii.push(Math.min(rad, r.width / 2, r.height / 2));
+    function addPanes(selector) {
+      var nodes = document.querySelectorAll(selector);
+      for (var i = 0; i < nodes.length && radii.length < MAX_PANES; i++) {
+        var el = nodes[i];
+        // Tombol di dalam modal/menu/panel kontrol tetap memakai kaca CSS.
+        // Panel kontrol itu sendiri tetap boleh jadi pane.
+        var anc = el.closest ? el.closest('.modal, .add-menu, .glass-panel') : null;
+        if (anc && anc !== el) continue;
+        var cs = getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+        if (parseFloat(cs.opacity) < 0.05) continue;
+        var r = el.getBoundingClientRect();
+        if (r.width < 12 || r.height < 12) continue;
+        if (r.right < -2 || r.bottom < -2 || r.left > vw + 2 || r.top > vh + 2) continue;
+        var rad = parseFloat(cs.borderTopLeftRadius) || 0;
+        panes.push(r.left, r.top, r.width, r.height);
+        radii.push(Math.min(rad, r.width / 2, r.height / 2));
+        chosen.push(el);
+      }
     }
 
-    // Lengkapi sampai MAX_PANES dengan nol supaya uniform selalu penuh.
+    selectors.forEach(addPanes);
+
     while (radii.length < MAX_PANES) {
       panes.push(0, 0, 0, 0);
       radii.push(0);
     }
-    return { panes: panes, radii: radii, count: Math.min(radii.length, MAX_PANES) };
+    return { panes: panes, radii: radii, count: Math.min(radii.length, MAX_PANES), chosen: chosen };
+  }
+
+  function emptySet() {
+    var panes = [];
+    var radii = [];
+    for (var i = 0; i < MAX_PANES; i++) {
+      panes.push(0, 0, 0, 0);
+      radii.push(0);
+    }
+    return { panes: panes, radii: radii, count: 0, chosen: [] };
+  }
+
+  function collectPanes() {
+    // Tombol kecil lebih dulu supaya menang atas kartu induknya.
+    var b = collectFrom([SMALL_PANES, BIG_PANES]);
+    var f = front ? collectFrom([CHROME_PANES]) : emptySet();
+    setMarked(b.chosen.concat(f.chosen));
+    return { back: b, front: f };
   }
 
   function countReal(panes) {
@@ -436,64 +634,78 @@
     return n;
   }
 
-  function render(data) {
+  function draw(st, data) {
     var vw = window.innerWidth;
     var vh = window.innerHeight;
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var cw = Math.max(1, Math.round(vw * dpr));
     var ch = Math.max(1, Math.round(vh * dpr));
+    var g = st.gl;
+    var u = st.uniforms;
 
-    if (canvas.width !== cw || canvas.height !== ch) {
-      canvas.width = cw;
-      canvas.height = ch;
+    if (st.canvas.width !== cw || st.canvas.height !== ch) {
+      st.canvas.width = cw;
+      st.canvas.height = ch;
     }
 
-    gl.viewport(0, 0, cw, ch);
-    gl.useProgram(program);
+    g.viewport(0, 0, cw, ch);
+    g.useProgram(st.program);
+    if (st.front) {
+      g.clearColor(0, 0, 0, 0);
+      g.clear(g.COLOR_BUFFER_BIT);
+    }
 
-    gl.uniform2f(uniforms.uRes, vw, vh);
-    gl.uniform1f(uniforms.uBgAspect, bgAspect);
-    gl.uniform4f(uniforms.uScrim, scrim[0], scrim[1], scrim[2], scrim[3]);
-    gl.uniform1i(uniforms.uCount, countReal(data.panes));
-    gl.uniform4fv(uniforms.uPanes, new Float32Array(data.panes));
-    gl.uniform1fv(uniforms.uRadii, new Float32Array(data.radii));
-    gl.uniform1f(uniforms.uBezel, LOOK.bezel);
-    gl.uniform1f(uniforms.uThickness, LOOK.thickness);
-    gl.uniform1f(uniforms.uIOR, LOOK.ior);
-    gl.uniform1f(uniforms.uBlur, LOOK.blur);
-    gl.uniform1f(uniforms.uSpecular, LOOK.specular);
-    gl.uniform1f(uniforms.uTint, LOOK.tint);
-    gl.uniform1f(uniforms.uShadow, LOOK.shadow);
-    gl.uniform1f(uniforms.uMinLum, lastTheme === 'dark' ? 0.0 : MIN_LUM_LIGHT);
-    gl.uniform1f(uniforms.uMaxLum, lastTheme === 'dark' ? MAX_LUM_DARK : 0.0);
+    g.uniform2f(u.uRes, vw, vh);
+    g.uniform1f(u.uBgAspect, bgAspect);
+    g.uniform4f(u.uScrim, scrim[0], scrim[1], scrim[2], scrim[3]);
+    g.uniform1i(u.uCount, countReal(data.panes));
+    g.uniform4fv(u.uPanes, new Float32Array(data.panes));
+    g.uniform1fv(u.uRadii, new Float32Array(data.radii));
+    g.uniform1f(u.uBezel, LOOK.bezel);
+    g.uniform1f(u.uThickness, LOOK.thickness);
+    g.uniform1f(u.uIOR, LOOK.ior);
+    g.uniform1f(u.uBlur, LOOK.blur);
+    g.uniform1f(u.uSpecular, LOOK.specular);
+    g.uniform1f(u.uTint, LOOK.tint);
+    g.uniform1f(u.uShadow, LOOK.shadow);
+    g.uniform1f(u.uMinLum, lastTheme === 'dark' ? 0.0 : MIN_LUM_LIGHT);
+    g.uniform1f(u.uMaxLum, lastTheme === 'dark' ? MAX_LUM_DARK : 0.0);
+    g.uniform1f(u.uFront, st.front ? 1.0 : 0.0);
 
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, texture);
-    gl.uniform1i(uniforms.uBg, 0);
+    g.activeTexture(g.TEXTURE0);
+    g.bindTexture(g.TEXTURE_2D, st.texture);
+    g.uniform1i(u.uBg, 0);
 
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    g.bindBuffer(g.ARRAY_BUFFER, st.buffer);
+    g.enableVertexAttribArray(0);
+    g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
 
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
+  }
+
+  function render(data) {
+    draw(back, data.back);
+    if (front) draw(front, data.front);
   }
 
   function frame() {
     if (!running) return;
     requestAnimationFrame(frame);
-    if (!ready || !gl) return;
+    if (!ready || !back) return;
 
     var theme = document.documentElement.getAttribute('data-theme') || 'light';
     if (theme !== lastTheme) {
       lastTheme = theme;
       scrim = parseRGBA(getComputedStyle(document.body, '::after').backgroundColor);
+      if (panelEl) syncCssFromLook();
     }
 
     var data = collectPanes();
     var sig = [
       window.innerWidth, window.innerHeight,
       scrim.join(','),
-      data.panes.map(function (v) { return Math.round(v * 2) / 2; }).join(',')
+      data.back.panes.map(function (v) { return Math.round(v * 2) / 2; }).join(','),
+      data.front.panes.map(function (v) { return Math.round(v * 2) / 2; }).join(',')
     ].join('|');
 
     if (!dirty && sig === lastSig) return;
@@ -525,7 +737,7 @@
 
   function buildControls() {
     if (toggleBtn) return;
-    var host = document.querySelector('.topbar-left') || document.querySelector('.topbar');
+    var host = document.querySelector('.topbar-right') || document.querySelector('.topbar-left') || document.querySelector('.topbar');
     if (!host) return;
 
     toggleBtn = document.createElement('button');
@@ -601,6 +813,7 @@
         LOOK[sp.key] = sp.key === 'tint' ? raw / 100 : raw;
         syncLabel(sp);
         saveLook();
+        syncCssFromLook();
         dirty = true;
       });
     });
@@ -647,25 +860,29 @@
       Object.keys(d).forEach(function (k) { LOOK[k] = d[k]; });
       saveLook();
       syncSliders();
+      syncCssFromLook();
       dirty = true;
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && panelEl && !panelEl.classList.contains('hidden')) togglePanel(false);
     });
     syncSliders();
+    syncCssFromLook();
   }
 
   function disable() {
     running = false;
     document.body.classList.remove('glass-webgl');
     ready = false;
+    clearCssVars();
     togglePanel(false);
     if (toggleBtn) toggleBtn.classList.add('hidden');
   }
 
   function enable() {
-    if (!canvas || !gl || !texture) return;
+    if (!back || !front || !back.texture) return;
     buildControls();
+    syncCssFromLook();
     if (toggleBtn) toggleBtn.classList.remove('hidden');
     document.body.classList.add('glass-webgl');
     ready = true;
@@ -677,40 +894,52 @@
     }
   }
 
+  function removeEl(el) {
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+  }
+
   function init() {
     reduceQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-transparency: reduce)') : null;
     if (reduceQuery && reduceQuery.matches) return;
 
-    canvas = document.createElement('canvas');
-    canvas.className = 'glass-canvas';
-    canvas.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(canvas);
-
-    gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false }) ||
-      canvas.getContext('experimental-webgl');
-    if (!gl) {
-      if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
-      return;
-    }
-
-    if (!buildProgram()) {
-      if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
-      return;
-    }
-
-    buffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(
-      gl.ARRAY_BUFFER,
-      new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
-      gl.STATIC_DRAW
+    // Kanvas belakang: wallpaper + kartu dan panel konten.
+    var backCanvas = document.createElement('canvas');
+    backCanvas.className = 'glass-canvas';
+    backCanvas.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(backCanvas);
+    back = createState(
+      backCanvas,
+      { alpha: false, antialias: false, depth: false, stencil: false },
+      false
     );
 
+    // Kanvas depan: kaca chrome (sidebar, jam, kontrol, panel, tab bar) di
+    // atas konten supaya kacanya tidak tertutup kartu saat halaman digulir.
+    var frontCanvas = document.createElement('canvas');
+    frontCanvas.className = 'glass-canvas glass-canvas-front';
+    frontCanvas.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(frontCanvas);
+    front = createState(
+      frontCanvas,
+      { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false },
+      true
+    );
+
+    if (!back || !front) {
+      removeEl(backCanvas);
+      removeEl(frontCanvas);
+      back = null;
+      front = null;
+      return;
+    }
+
     // Bila konteks WebGL hilang (mis. tab tidur lama), kembali ke kaca CSS.
-    canvas.addEventListener('webglcontextlost', function (e) {
+    var onLost = function (e) {
       e.preventDefault();
       disable();
-    });
+    };
+    backCanvas.addEventListener('webglcontextlost', onLost);
+    frontCanvas.addEventListener('webglcontextlost', onLost);
 
     var savedBg = storedBackground();
     applyBackground(savedBg, { initial: true }).then(function (ok) {
@@ -721,16 +950,20 @@
       if (savedBg !== DEFAULT_BG) {
         return applyBackground(DEFAULT_BG, { initial: true }).then(function (ok2) {
           if (ok2) enable();
-          else if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
+          else {
+            removeEl(backCanvas);
+            removeEl(frontCanvas);
+          }
         });
       }
-      if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
+      removeEl(backCanvas);
+      removeEl(frontCanvas);
     });
 
     if (reduceQuery) {
       var onChange = function () {
         if (reduceQuery.matches) disable();
-        else if (texture) enable();
+        else if (back && back.texture) enable();
       };
       if (reduceQuery.addEventListener) reduceQuery.addEventListener('change', onChange);
       else if (reduceQuery.addListener) reduceQuery.addListener(onChange);

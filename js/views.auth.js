@@ -28,12 +28,30 @@
 
   function field(id, label, type, opts) {
     opts = opts || {};
+    var input =
+      '<input id="' + id + '" type="' + type + '" ' +
+      (opts.autocomplete ? 'autocomplete="' + opts.autocomplete + '" ' : 'autocomplete="off" ') +
+      'placeholder="' + ui.esc(opts.placeholder || '') + '" />';
+
+    if (opts.eye) {
+      return (
+        '<div class="big-field">' +
+        '<label class="big-label" for="' + id + '">' + ui.esc(label) + '</label>' +
+        '<span class="field-wrap">' +
+        input +
+        '<button class="field-eye" type="button" id="' + opts.eye + '" ' +
+        'aria-label="Tampilkan ' + ui.esc(label.toLowerCase()) + '" aria-pressed="false">' +
+        ui.icon('eye', 20) +
+        '</button>' +
+        '</span>' +
+        '</div>'
+      );
+    }
+
     return (
       '<label class="big-field" for="' + id + '">' +
       '<span class="big-label">' + ui.esc(label) + '</span>' +
-      '<input id="' + id + '" type="' + type + '" ' +
-      (opts.autocomplete ? 'autocomplete="' + opts.autocomplete + '" ' : 'autocomplete="off" ') +
-      'placeholder="' + ui.esc(opts.placeholder || '') + '" />' +
+      input +
       '</label>'
     );
   }
@@ -58,10 +76,11 @@
       '<h1 class="auth-title">Masuk</h1>' +
       '<p class="auth-sub">Gunakan akun toko Anda.</p>' +
       field('a-email', 'Email', 'email', { autocomplete: 'username', placeholder: 'nama@email.com' }) +
-      field('a-pass', 'Kata sandi', 'password', { autocomplete: 'current-password', placeholder: 'Kata sandi' }) +
-      '<div class="auth-row">' +
-      '<button class="text-btn" type="button" id="a-lihat">Lihat kata sandi</button>' +
-      '</div>' +
+      field('a-pass', 'Kata sandi', 'password', {
+        autocomplete: 'current-password',
+        placeholder: 'Kata sandi',
+        eye: 'a-lihat'
+      }) +
       '<button class="big-btn primary" type="button" id="a-masuk">Masuk</button>' +
       '</div>' +
       '<div class="auth-help"><span>Lupa kata sandi? Hubungi pengelola aplikasi.</span></div>' +
@@ -134,7 +153,12 @@
         if (!passEl) return;
         var showing = passEl.type === 'text';
         passEl.type = showing ? 'password' : 'text';
-        lihat.textContent = showing ? 'Lihat kata sandi' : 'Sembunyikan kata sandi';
+        lihat.innerHTML = ui.icon(showing ? 'eye' : 'eye-off', 20);
+        lihat.setAttribute(
+          'aria-label',
+          showing ? 'Tampilkan kata sandi' : 'Sembunyikan kata sandi'
+        );
+        lihat.setAttribute('aria-pressed', showing ? 'false' : 'true');
         passEl.focus();
       });
     }
