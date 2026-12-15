@@ -128,7 +128,10 @@
 
     function update() {
       document.querySelectorAll('#nav .nav-item, #tabbar .tab-item').forEach(function (el) {
-        el.classList.toggle('active', el.getAttribute('data-route') === nextRoute);
+        var on = el.getAttribute('data-route') === nextRoute;
+        el.classList.toggle('active', on);
+        if (on) el.setAttribute('aria-current', 'page');
+        else el.removeAttribute('aria-current');
       });
 
       document.title = routeLabel(nextRoute) + ' · Buku Hutang';
@@ -185,7 +188,7 @@
           { opacity: 0, transform: 'translateX(' + offset + 'px)' },
           { opacity: 1, transform: 'translateX(0)' }
         ],
-        { duration: 420, easing: 'cubic-bezier(0.34, 1.2, 0.64, 1)' }
+        { duration: 380, easing: 'cubic-bezier(0.34, 1.24, 0.5, 1)' }
       );
     }
   };

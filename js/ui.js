@@ -269,18 +269,18 @@
 
     var tl = gs.timeline();
     // Posisi meluncur dengan pegas khas Apple.
-    posVars.duration = 0.46;
-    posVars.ease = 'back.out(1.35)';
+    posVars.duration = 0.36;
+    posVars.ease = 'back.out(1.25)';
     tl.to(el, posVars, 0);
 
     // Ukuran memanjang dulu (cairan tertarik), lalu menyusut ke ukuran baru.
-    stretchVars.duration = 0.16;
+    stretchVars.duration = 0.12;
     stretchVars.ease = 'power2.out';
     tl.to(el, stretchVars, 0);
 
-    settleVars.duration = 0.36;
-    settleVars.ease = 'back.out(1.9)';
-    tl.to(el, settleVars, 0.15);
+    settleVars.duration = 0.28;
+    settleVars.ease = 'back.out(1.7)';
+    tl.to(el, settleVars, 0.11);
 
     // Badan mampat lalu memantul penuh.
     tl.to(
@@ -288,15 +288,15 @@
       {
         scaleX: 1,
         scaleY: 1,
-        duration: 0.55,
-        ease: 'elastic.out(1, 0.55)'
+        duration: 0.44,
+        ease: 'elastic.out(1, 0.6)'
       },
-      0.1
+      0.08
     );
 
     // Kilau kaca menyala sebentar saat melar.
-    tl.to(el, { filter: 'brightness(1.14)', duration: 0.16, ease: 'power1.out' }, 0);
-    tl.to(el, { filter: 'brightness(1)', duration: 0.32, ease: 'power2.out' }, 0.18);
+    tl.to(el, { filter: 'brightness(1.14)', duration: 0.14, ease: 'power1.out' }, 0);
+    tl.to(el, { filter: 'brightness(1)', duration: 0.26, ease: 'power2.out' }, 0.16);
 
     return tl;
   };
@@ -349,25 +349,66 @@
 
     ui._lastFocus = document.activeElement;
 
-    var actions = (opts.actions || [])
+    var list = opts.actions || [];
+    var dismissIdx = -1;
+    var primaryIdx = -1;
+    list.forEach(function (a, i) {
+      if (a.variant === 'ghost' && typeof a.onClick !== 'function') dismissIdx = i;
+      if (a.variant === 'primary' || a.variant === 'danger') primaryIdx = i;
+    });
+    var hasExtras = list.some(function (a, i) {
+      return i !== dismissIdx && i !== primaryIdx;
+    });
+    var hasTop = dismissIdx >= 0 || primaryIdx >= 0;
+
+    // Di desktop semua aksi ada di footer. Di mobile Batal dan aksi utama
+    // pindah ke toolbar atas ala sheet iOS; aksi lain (mis. Hapus) tetap
+    // di footer.
+    var footerButtons = list
       .map(function (a, i) {
+        var cls = i === dismissIdx ? ' act-dismiss' : i === primaryIdx ? ' act-primary' : ' act-extra';
         return (
           '<button type="button" class="btn ' + (a.variant ? 'btn-' + a.variant : 'btn-ghost') +
-          '" data-action="' + i + '">' + ui.esc(a.label) + '</button>'
+          cls + '" data-action="' + i + '">' + ui.esc(a.label) + '</button>'
         );
       })
       .join('');
 
+    var cancelHTML =
+      dismissIdx >= 0
+        ? '<button type="button" class="btn btn-ghost btn-sm modal-top modal-top-cancel" data-action="' +
+          dismissIdx + '">' + ui.esc(list[dismissIdx].label) + '</button>'
+        : '<span class="modal-top-spacer" aria-hidden="true"></span>';
+
+    var doneHTML =
+      primaryIdx >= 0
+        ? '<button type="button" class="btn ' +
+          (list[primaryIdx].variant === 'danger' ? 'btn-danger' : 'btn-primary') +
+          ' btn-sm modal-top modal-top-done" data-action="' + primaryIdx + '">' +
+          ui.esc(list[primaryIdx].label) + '</button>'
+        : '';
+
     root.innerHTML =
       '<div class="modal-backdrop">' +
-      '<div class="modal" role="dialog" aria-modal="true">' +
-      '<header class="modal-head"><h2>' + ui.esc(opts.title || '') + '</h2>' +
-      '<button type="button" class="icon-btn" data-close aria-label="Tutup">' + ui.icon('x') + '</button></header>' +
+      '<div class="modal' + (hasTop ? ' has-top' : '') + '" role="dialog" aria-modal="true" aria-label="' +
+      ui.esc(opts.title || '') + '">' +
+      '<div class="sheet-grabber" aria-hidden="true"></div>' +
+      '<header class="modal-head">' +
+      cancelHTML +
+      '<h2>' + ui.esc(opts.title || '') + '</h2>' +
+      '<div class="modal-head-right">' + doneHTML +
+      '<button type="button" class="icon-btn" data-close aria-label="Tutup">' + ui.icon('x') + '</button>' +
+      '</div></header>' +
       '<div class="modal-body">' + (opts.body || '') + '</div>' +
-      (actions ? '<footer class="modal-foot">' + actions + '</footer>' : '') +
+      (list.length
+        ? '<footer class="modal-foot' + (hasExtras ? '' : ' no-extras') + '">' + footerButtons + '</footer>'
+        : '') +
       '</div></div>';
 
     var backdrop = root.firstElementChild;
+    var modalEl = root.querySelector('.modal');
+    var grabber = root.querySelector('.sheet-grabber');
+    var modalHead = root.querySelector('.modal-head');
 
     function close() {
       ui.closeModal();
@@ -379,7 +420,7 @@
 
     root.querySelectorAll('[data-action]').forEach(function (b) {
       b.addEventListener('click', function () {
-        var act = (opts.actions || [])[parseInt(b.getAttribute('data-action'), 10)];
+        var act = list[parseInt(b.getAttribute('data-action'), 10)];
         if (act && typeof act.onClick === 'function') act.onClick(close, b);
         else close();
       });
@@ -388,6 +429,54 @@
     backdrop.addEventListener('click', function (e) {
       if (e.target === backdrop) close();
     });
+
+    // Geser-turun untuk menutup sheet di mobile (selain tombol Batal).
+    function bindDrag(handle) {
+      if (!handle) return;
+      var startY = null;
+      var delta = 0;
+
+      handle.addEventListener('pointerdown', function (e) {
+        if (window.innerWidth > 860) return;
+        if (e.target.closest && e.target.closest('button, a, input, select')) return;
+        startY = e.clientY;
+        delta = 0;
+        modalEl.style.transition = 'none';
+        try {
+          handle.setPointerCapture(e.pointerId);
+        } catch (err) {
+          /* browser lama: tanpa penangkapan tetap jalan */
+        }
+      });
+
+      handle.addEventListener('pointermove', function (e) {
+        if (startY === null) return;
+        delta = Math.max(0, e.clientY - startY);
+        modalEl.style.transform = 'translateY(' + delta + 'px)';
+      });
+
+      function endDrag() {
+        if (startY === null) return;
+        startY = null;
+        var d = delta;
+        modalEl.style.transition = 'transform 0.28s cubic-bezier(0.34, 1.2, 0.64, 1)';
+        if (d > 110) {
+          close();
+          return;
+        }
+        modalEl.style.transform = 'translateY(0px)';
+        setTimeout(function () {
+          modalEl.style.transition = '';
+          modalEl.style.transform = '';
+        }, 300);
+      }
+
+      handle.addEventListener('pointerup', endDrag);
+      handle.addEventListener('pointercancel', endDrag);
+    }
+
+    bindDrag(grabber);
+    bindDrag(modalHead);
 
     ui._escHandler = function (e) {
       if (e.key === 'Escape') {
@@ -428,8 +517,21 @@
 
     if (typeof opts.onMount === 'function') opts.onMount(root);
 
-    var focusable = root.querySelector('input, select, textarea');
-    if (focusable) setTimeout(function () { focusable.focus(); }, 40);
+    setTimeout(function () {
+      if (!document.contains(root)) return;
+      var target = root.querySelector('input:not([type="hidden"]), select, textarea');
+      if (!target || target.offsetParent === null) {
+        var btns = root.querySelectorAll('.modal button:not([disabled])');
+        target = null;
+        for (var i = 0; i < btns.length; i++) {
+          if (btns[i].offsetParent !== null) {
+            target = btns[i];
+            break;
+          }
+        }
+      }
+      if (target) target.focus();
+    }, 40);
   };
 
   ui.closeModal = function () {
