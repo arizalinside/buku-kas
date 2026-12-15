@@ -19,15 +19,15 @@
   --fill-hover: rgba(120, 120, 128, 0.2);
 
   /* Latar hidup ala wallpaper iOS: bahan yang diburamkan kaca. */
-  --ambient-a: #bcd8ff;
-  --ambient-b: #c4efdc;
-  --ambient-c: #ffe0cf;
-  --ambient-d: #e2d7ff;
-  --ambient-base: #eef2f9;
+  --ambient-a: #9cc8ff;
+  --ambient-b: #a6ead0;
+  --ambient-c: #ffc9ad;
+  --ambient-d: #cfbcff;
+  --ambient-base: #e8f0fc;
 
   --ink: #000000;
   --ink-soft: #3c3c43;
-  --ink-muted: #636366;
+  --ink-muted: #55555a;
 
   --rule: rgba(60, 60, 67, 0.16);
   --rule-strong: rgba(60, 60, 67, 0.26);
@@ -49,36 +49,44 @@
   --overlay: rgba(0, 0, 0, 0.32);
   --inverse: #ffffff;
 
-  --glass-bg: rgba(255, 255, 255, 0.56);
-  --glass-float: rgba(255, 255, 255, 0.46);
-  --glass-strong: rgba(255, 255, 255, 0.68);
-  --glass-surface: rgba(255, 255, 255, 0.58);
-  --glass-control: rgba(255, 255, 255, 0.42);
-  --glass-control-hover: rgba(255, 255, 255, 0.56);
-  --glass-control-strong: rgba(255, 255, 255, 0.72);
-  --glass-soft: rgba(255, 255, 255, 0.34);
-  --glass-sheet-half: rgba(255, 255, 255, 0.46);
-  --glass-sheet-full: rgba(255, 255, 255, 0.84);
+  --glass-bg: rgba(255, 255, 255, 0.34);
+  --glass-float: rgba(255, 255, 255, 0.26);
+  --glass-strong: rgba(255, 255, 255, 0.46);
+  --glass-surface: rgba(255, 255, 255, 0.34);
+  --glass-control: rgba(255, 255, 255, 0.26);
+  --glass-control-hover: rgba(255, 255, 255, 0.38);
+  --glass-control-strong: rgba(255, 255, 255, 0.52);
+  --glass-soft: rgba(255, 255, 255, 0.18);
+  --glass-sheet-half: rgba(255, 255, 255, 0.28);
+  --glass-sheet-full: rgba(255, 255, 255, 0.62);
   --glass-rim: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.34),
-    rgba(255, 255, 255, 0) 46%
+    rgba(255, 255, 255, 0.5),
+    rgba(255, 255, 255, 0.12) 34%,
+    rgba(255, 255, 255, 0) 70%
   );
   --glass-rim-sm: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.42),
-    rgba(255, 255, 255, 0) 55%
+    rgba(255, 255, 255, 0.55),
+    rgba(255, 255, 255, 0.08) 45%,
+    rgba(255, 255, 255, 0) 80%
   );
-  --card-inset: inset 0 1px 0 rgba(255, 255, 255, 0.45);
-  --glass-border: rgba(255, 255, 255, 0.65);
-  --glass-card-border: rgba(255, 255, 255, 0.6);
-  --tab-pill: rgba(255, 255, 255, 0.72);
-  --chip-active-bg: rgba(255, 255, 255, 0.78);
-  --glass-shadow: 0 12px 36px -16px rgba(31, 45, 80, 0.32),
+  --card-inset: inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.2);
+  --glass-border: rgba(255, 255, 255, 0.7);
+  --glass-card-border: rgba(255, 255, 255, 0.62);
+  --glass-stroke: rgba(255, 255, 255, 0.72);
+  --glass-inner: inset 0 1px 0 rgba(255, 255, 255, 0.62),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.18);
+  --glass-shadow: 0 14px 34px -22px rgba(15, 30, 60, 0.26);
+  --tab-pill: rgba(255, 255, 255, 0.5);
+  --chip-active-bg: rgba(255, 255, 255, 0.55);
+  --glass-shadow-old: 0 12px 36px -16px rgba(31, 45, 80, 0.32),
     inset 0 1px 0 rgba(255, 255, 255, 0.7);
 
-  --toast-bg: rgba(30, 30, 32, 0.72);
-  --seg-active: #ffffff;
+  --toast-bg: rgba(30, 30, 32, 0.62);
+  --seg-active: rgba(255, 255, 255, 0.52);
 
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text",
     "SF Pro Display", "Helvetica Neue", system-ui, sans-serif;
@@ -103,11 +111,10 @@
   --sidebar-w: 232px;
   --measure: 960px;
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04),
-    0 10px 24px -22px rgba(31, 45, 80, 0.25);
-  --shadow-overlay: 0 24px 60px -24px rgba(20, 30, 60, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.6);
-  --shadow-fab: 0 12px 26px -10px rgba(10, 113, 87, 0.5),
+  --shadow-card: 0 10px 30px -20px rgba(20, 35, 70, 0.22);
+  --shadow-overlay: 0 24px 56px -20px rgba(10, 20, 40, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  --shadow-fab: 0 12px 26px -10px rgba(7, 84, 63, 0.55),
     inset 0 1px 0 rgba(255, 255, 255, 0.3);
 
   --focus: 0 0 0 4px rgba(10, 113, 87, 0.26);
@@ -126,15 +133,15 @@
   --field-bg-focus: #3a3a3c;
   --fill-hover: rgba(120, 120, 128, 0.3);
 
-  --ambient-a: #0b2a4a;
-  --ambient-b: #0c3a2c;
-  --ambient-c: #2e1b3d;
-  --ambient-d: #10344d;
+  --ambient-a: #0a3a66;
+  --ambient-b: #0f4a36;
+  --ambient-c: #3a1f52;
+  --ambient-d: #123b57;
   --ambient-base: #05070b;
 
   --ink: #ffffff;
-  --ink-soft: #d1d1d6;
-  --ink-muted: #a8a8ad;
+  --ink-soft: #dedee2;
+  --ink-muted: #b4b4b9;
 
   --rule: rgba(255, 255, 255, 0.14);
   --rule-strong: rgba(255, 255, 255, 0.24);
@@ -156,35 +163,44 @@
   --overlay: rgba(0, 0, 0, 0.55);
   --inverse: #062015;
 
-  --glass-bg: rgba(28, 28, 30, 0.52);
-  --glass-float: rgba(30, 30, 34, 0.46);
-  --glass-strong: rgba(38, 38, 41, 0.66);
-  --glass-surface: rgba(30, 30, 34, 0.5);
-  --glass-control: rgba(44, 44, 48, 0.46);
-  --glass-control-hover: rgba(60, 60, 65, 0.54);
-  --glass-control-strong: rgba(72, 72, 78, 0.6);
-  --glass-soft: rgba(40, 40, 45, 0.36);
-  --glass-sheet-half: rgba(38, 38, 41, 0.46);
-  --glass-sheet-full: rgba(34, 34, 37, 0.86);
+  --glass-bg: rgba(26, 28, 32, 0.42);
+  --glass-float: rgba(28, 30, 34, 0.36);
+  --glass-strong: rgba(34, 36, 40, 0.5);
+  --glass-surface: rgba(28, 30, 34, 0.4);
+  --glass-control: rgba(255, 255, 255, 0.08);
+  --glass-control-hover: rgba(255, 255, 255, 0.14);
+  --glass-control-strong: rgba(255, 255, 255, 0.2);
+  --glass-soft: rgba(255, 255, 255, 0.05);
+  --glass-sheet-half: rgba(34, 36, 40, 0.34);
+  --glass-sheet-full: rgba(28, 30, 34, 0.72);
   --glass-rim: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.14),
-    rgba(255, 255, 255, 0) 46%
+    rgba(255, 255, 255, 0.18),
+    rgba(255, 255, 255, 0.04) 36%,
+    rgba(255, 255, 255, 0) 70%
   );
   --glass-rim-sm: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.16),
-    rgba(255, 255, 255, 0) 55%
+    rgba(255, 255, 255, 0.2),
+    rgba(255, 255, 255, 0.03) 46%,
+    rgba(255, 255, 255, 0) 80%
   );
-  --card-inset: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --glass-border: rgba(255, 255, 255, 0.14);
-  --glass-card-border: rgba(255, 255, 255, 0.12);
-  --tab-pill: rgba(255, 255, 255, 0.18);
-  --chip-active-bg: rgba(255, 255, 255, 0.2);
-  --glass-shadow: 0 14px 40px -16px rgba(0, 0, 0, 0.8),
+  --card-inset: inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 0 0.5px rgba(0, 0, 0, 0.18);
+  --glass-border: rgba(255, 255, 255, 0.28);
+  --glass-card-border: rgba(255, 255, 255, 0.2);
+  --glass-stroke: rgba(255, 255, 255, 0.32);
+  --glass-inner: inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+    inset 0 0 0 0.5px rgba(0, 0, 0, 0.25);
+  --glass-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.35),
+    0 16px 40px -20px rgba(0, 0, 0, 0.65);
+  --tab-pill: rgba(255, 255, 255, 0.16);
+  --chip-active-bg: rgba(255, 255, 255, 0.18);
+  --glass-shadow-old: 0 14px 40px -16px rgba(0, 0, 0, 0.8),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
 
-  --toast-bg: rgba(46, 46, 50, 0.72);
+  --toast-bg: rgba(40, 42, 46, 0.62);
   --seg-active: rgba(255, 255, 255, 0.16);
 
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
@@ -2712,6 +2728,136 @@ code {
   font-variant-numeric: tabular-nums;
 }
 
+/* ---------- resep Liquid Glass: rim cahaya, ketebalan, sheen ---------- */
+
+/* Semua kaca memakai resep yang sama: garis tepi 1px terang (rim),
+   highlight di tepi atas dalam, bayangan gelap tipis di tepi bawah dalam
+   (kesan tebal kaca), dan bayangan luar yang lebar dan lembut. */
+.sidebar,
+.tabbar,
+.modal,
+.add-menu,
+.chart-tip,
+.toast,
+.card,
+.today,
+.auth-box,
+.empty,
+.summary-line,
+.chart-summary,
+.note-box,
+.hint,
+.auth-notice,
+.btn,
+.big-btn,
+.text-btn,
+.chip,
+.input,
+.search input,
+.field input,
+.field select,
+.date-wrap .date-text,
+.amount-input,
+.big-field input,
+.segmented,
+.seg-indicator,
+.choose-item,
+.clock,
+.tag,
+.tx-icon,
+.choose-icon,
+.acc-icon,
+.setup-step > span,
+.fab,
+.tab-indicator,
+.nav-indicator {
+  border: 1px solid var(--glass-stroke);
+  box-shadow: var(--glass-inner), var(--glass-shadow);
+}
+
+.topbar::before {
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  backdrop-filter: blur(40px) saturate(180%);
+}
+
+.sidebar,
+.tabbar,
+.modal,
+.add-menu,
+.chart-tip,
+.toast {
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  backdrop-filter: blur(40px) saturate(180%);
+}
+
+.card,
+.today,
+.auth-box,
+.empty,
+.summary-line,
+.chart-summary,
+.note-box,
+.hint,
+.auth-notice {
+  -webkit-backdrop-filter: blur(32px) saturate(175%);
+  backdrop-filter: blur(32px) saturate(175%);
+}
+
+.btn,
+.big-btn,
+.text-btn,
+.chip,
+.input,
+.search input,
+.field input,
+.field select,
+.date-wrap .date-text,
+.amount-input,
+.big-field input,
+.segmented,
+.seg-indicator,
+.choose-item,
+.clock,
+.tag,
+.tx-icon,
+.choose-icon,
+.acc-icon,
+.setup-step > span,
+.fab {
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+}
+
+.text-btn {
+  padding: 6px 12px;
+  border-radius: var(--r-round);
+  background-color: var(--glass-control);
+  background-image: var(--glass-rim-sm);
+}
+
+.seg-indicator,
+.tab-indicator,
+.nav-indicator {
+  box-shadow: var(--glass-inner), 0 2px 8px rgba(0, 0, 0, 0.14);
+}
+
+.btn-primary,
+.big-btn.primary,
+.fab {
+  box-shadow: var(--glass-inner), var(--shadow-fab);
+}
+
+/* Isian di dalam pembungkus kaca (jumlah dan tanggal) tidak perlu kaca
+   kedua di dalamnya. */
+.amount-input input,
+.date-wrap input[type='date'] {
+  border: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
 /* ---------- layar kecil ---------- */
 
 @media (max-width: 900px) {
@@ -2730,13 +2876,20 @@ code {
   /* Di layar kecil blur diturunkan supaya tetap ringan. */
   .card,
   .today,
-  .auth-box {
-    -webkit-backdrop-filter: blur(20px) saturate(140%);
-    backdrop-filter: blur(20px) saturate(140%);
+  .auth-box,
+  .empty,
+  .summary-line,
+  .chart-summary,
+  .note-box,
+  .hint,
+  .auth-notice {
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    backdrop-filter: blur(22px) saturate(160%);
   }
 
   .btn,
   .big-btn,
+  .text-btn,
   .chip,
   .input,
   .search input,
@@ -2748,24 +2901,18 @@ code {
   .segmented,
   .seg-indicator,
   .choose-item,
-  .summary-line,
-  .chart-summary,
-  .note-box,
-  .hint,
-  .empty,
-  .auth-notice,
   .tx-icon,
   .choose-icon,
   .acc-icon,
   .tag,
   .clock {
-    -webkit-backdrop-filter: blur(12px) saturate(140%);
-    backdrop-filter: blur(12px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    backdrop-filter: blur(14px) saturate(160%);
   }
 
   .text-btn {
     min-height: 44px;
-    padding: 10px 4px;
+    padding: 10px 12px;
     margin: -10px -4px;
   }
 

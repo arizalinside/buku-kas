@@ -16,16 +16,18 @@ Pemilik meminta efek kaca Liquid Glass diterapkan ke **semua elemen**, termasuk 
 
 | Kelompok | Isi | Material |
 | --- | --- | --- |
-| Chrome navigasi | sidebar, topbar saat digulir, tab bar mobile, sheet/modal, tooltip grafik, toast, menu tambah | `backdrop-filter` blur 40-44px, saturate 150%, isi 46-68%, rim highlight |
-| Kartu dan panel | `.card`, kartu ringkasan hari ini, kartu statistik (highlight hijau), auth box, empty state | blur 28px (20px di mobile), saturate 150%, isi 58% terang / 50% gelap, rim, border kaca tipis, inset highlight |
-| Panel dalam | `.summary-line`, `.chart-summary`, `.note-box`, `.hint`, `.auth-notice` | blur 14-16px, isi 34-36%, rim kecil |
-| Kontrol | tombol, tombol primary/danger (tint kaca transparan), chip, segmented + pil, input, select, search, tanggal, amount, big field/button, clock | blur 12-18px, isi 42-46% terang / 44-48% gelap, border kaca, lebih pekat saat fokus/ditekan |
-| Ikon dan badge | `.tx-icon`, `.choose-icon`, `.acc-icon`, `.tag`, nomor langkah | tint kaca (hijau/merah/biru transparan), blur 8-10px, rim |
-| FAB | tombol tambah | tint hijau kaca 85% + blur 24px, melebur jadi menu kaca |
+| Chrome navigasi | sidebar, topbar saat digulir, tab bar mobile, sheet/modal, tooltip grafik, toast, menu tambah | blur 40px, saturate 180%, isi 26-46%, rim 1px, inner shadow |
+| Kartu dan panel | `.card`, kartu ringkasan hari ini, kartu statistik (highlight hijau), auth box, empty state | blur 32px (22px di mobile), saturate 175%, isi 34% terang / 40% gelap, rim, inner shadow, sheen |
+| Panel dalam | `.summary-line`, `.chart-summary`, `.note-box`, `.hint`, `.auth-notice` | blur 32px, isi 18% terang / 5% gelap, rim 1px |
+| Kontrol | tombol, tombol primary/danger (tint kaca transparan), chip, segmented + pil, input, select, search, tanggal, amount, big field/button, clock | blur 18px (14px di mobile), saturate 170%, isi 26% terang / 8% gelap, rim, lebih pekat saat fokus/ditekan |
+| Ikon dan badge | `.tx-icon`, `.choose-icon`, `.acc-icon`, `.tag`, nomor langkah | tint kaca (hijau/merah/biru transparan), blur 18px, rim |
+| FAB | tombol tambah | tint hijau kaca 85% + blur 18-24px, melebur jadi menu kaca |
 
-Latar `body::before` tetap gradasi cahaya ala wallpaper iOS (biru, mint, krem, lilac; gelap: biru tua, hijau, ungu); gradasi ini yang diburamkan seluruh kaca di atasnya.
+Latar `body::before` tetap gradasi cahaya ala wallpaper iOS yang lebih hidup (biru, mint, peach, lilac; gelap: biru tua, hijau, ungu); gradasi ini yang diburamkan dan direfraksikan seluruh kaca di atasnya.
 
-Kontras diukur ulang di atas kaca bertumpuk (kaca kontrol di atas kaca kartu di atas gradasi): teks utama 14.4:1+ (gelap) dan 18:1+ (terang), teks redup terendah 5.1:1 (terang) dan 6.0:1 (gelap), tombol primary putih di atas hijau kaca 6.1:1+, tombol gelap 6.3:1+, semua ≥ 4.5:1.
+Resep Liquid Glass (bukan glassmorphism): isi kaca tipis 26-46% sesuai tingkat (bukan putih susu), blur 32-40px saturasi 170-180%, **rim 1px** putih terang di tepi, **inner shadow** (highlight atas dalam + bayangan gelap tipis bawah dalam sebagai kesan tebal kaca), **sheen** gradasi putih tipis dari atas, dan bayangan luar lebar yang lembut tanpa garis bawah.
+
+Kontras diukur ulang di atas kaca bertumpuk: teks utama 14.7:1+ (terang) dan 6.0:1+ (gelap), teks redup `#55555a` / `#b4b4b9` terendah 5.2:1 (terang) dan 4.86:1 (gelap), tombol primary putih di atas hijau kaca 6.14:1 dan tombol gelap 6.35:1, semua ≥ 4.5:1.
 
 Di layar ≤ 860px radius blur diturunkan (kartu 20px, kontrol 12px) agar tetap ringan. `prefers-reduced-transparency` mematikan semua blur dan mengganti permukaan kaca ke warna opak `--surface`; `prefers-contrast: more` mempertegas teks, garis, dan fokus; `prefers-reduced-motion` menghentikan semua gerak.
 
