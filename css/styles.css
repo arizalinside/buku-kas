@@ -164,7 +164,7 @@
 
   /* Ambang gelap: scrim gelap di atas foto. Foto terang pun tetap gelap
      di balik kaca, jadi teks terang tetap terbaca: terendah 4.72:1. */
-  --wallpaper-scrim: rgba(8, 10, 14, 0);
+  --wallpaper-scrim: rgba(8, 10, 14, 0.40);
   --ambient-a: #123a80;
   --ambient-b: #0d5540;
   --ambient-c: #4a2160;

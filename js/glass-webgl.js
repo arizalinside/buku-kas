@@ -246,6 +246,7 @@
     'uniform float uShadow;',
     'uniform float uFront;',
     'uniform float uTransparency;',
+    'uniform float uDark;',
 
     'float sdRound(vec2 p, vec2 h, float r) {',
     '  vec2 q = abs(p) - h + r;',
@@ -337,6 +338,11 @@
     '      grad = normalize(grad + vec2(1e-5));',
     '      vec2 offset = -grad * displacement / uRes;',
     '      vec3 c = sampleBlur(uv0 + offset, uBlur, uLodBias);',
+    // Tema gelap: kaca asap gelap di atas foto yang diredupkan, supaya teks
+    // putih tetap terbaca tanpa menghilangkan refraksi fotonya.
+    '      if (uDark > 0.5) {',
+    '        c = mix(c, vec3(0.055, 0.06, 0.075), 0.62);',
+    '      }',
     // Sorot cahaya di tepi kaca menuju arah kiri-atas.
     '      vec2 lightDir = normalize(vec2(0.5, -0.7));',
     '      float rimDot = abs(dot(grad, lightDir));',
@@ -432,7 +438,7 @@
     [
       'uRes', 'uBg', 'uBgAspect', 'uScrim', 'uCount', 'uPanes', 'uRadii',
       'uBezel', 'uThickness', 'uIOR', 'uBlur', 'uLodBias', 'uSpecular', 'uTint', 'uShadow',
-      'uFront', 'uTransparency'
+      'uFront', 'uTransparency', 'uDark'
     ].forEach(function (name) {
       u[name] = g.getUniformLocation(prog, name);
     });
@@ -695,6 +701,7 @@
     g.uniform1f(u.uTint, LOOK.tint);
     g.uniform1f(u.uShadow, LOOK.shadow);
     g.uniform1f(u.uTransparency, LOOK.transparency || 0);
+    g.uniform1f(u.uDark, (document.documentElement.getAttribute('data-theme') || 'light') === 'dark' ? 1.0 : 0.0);
     g.uniform1f(u.uFront, st.front ? 1.0 : 0.0);
 
     g.activeTexture(g.TEXTURE0);
