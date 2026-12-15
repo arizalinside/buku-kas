@@ -20,18 +20,77 @@
 
   var MAX_PANES = 16;
   var PANE_SELECTOR = '.card, .today, .auth-box, .empty';
-  var WALLPAPER = 'assets/glass/wallpaper.jpg';
+  var BACKGROUNDS = [
+    { id: 'fjord', label: 'Fjord', url: 'assets/glass/wallpaper.jpg' },
+    { id: 'danau', label: 'Danau', url: 'assets/glass/bg-1018.jpg' },
+    { id: 'air-terjun', label: 'Air terjun', url: 'assets/glass/bg-1039.jpg' },
+    { id: 'hutan', label: 'Hutan', url: 'assets/glass/bg-1044.jpg' }
+  ];
+  var DEFAULT_BG = BACKGROUNDS[0].url;
+  var BG_KEY = 'kasbuku.glass.bg.v1';
+  var currentBg = DEFAULT_BG;
 
-  // Nilai kaca mengikuti default demo repo (disesuaikan untuk kartu kecil).
-  var LOOK = {
-    bezel: 34,
-    thickness: 30,
-    ior: 2.6,
-    blur: 0.8,
-    specular: 0.6,
-    tint: 0.02,
+  // Nilai default persis seperti demo archisvaze/liquid-glass.
+  var DEFAULTS = {
+    thickness: 50,
+    bezel: 60,
+    ior: 3.0,
+    blur: 1.5,
+    specular: 0.55,
+    tint: 0.08,
     shadow: 0.5
   };
+  var LOOK = {};
+  var LOOK_KEY = 'kasbuku.glass.v1';
+  var dirty = false;
+  var toggleBtn = null;
+  var panelEl = null;
+
+  // Rentang tiap slider diambil dari webgl.html di repo itu.
+  var SPEC = [
+    { group: 'Pembiasan', key: 'thickness', label: 'Ketebalan', min: 10, max: 200, step: 1, fmt: function (v) { return String(Math.round(v)); } },
+    { key: 'bezel', label: 'Bezel', min: 2, max: 60, step: 1, fmt: function (v) { return String(Math.round(v)); } },
+    { key: 'ior', label: 'IOR', min: 1, max: 3, step: 0.05, fmt: function (v) { return Number(v).toFixed(2); } },
+    { group: 'Tampilan', key: 'blur', label: 'Blur', min: 0, max: 12, step: 0.5, fmt: function (v) { return Number(v).toFixed(1); } },
+    { key: 'specular', label: 'Specular', min: 0, max: 1, step: 0.05, fmt: function (v) { return Number(v).toFixed(2); } },
+    { key: 'tint', label: 'Tint', min: 0, max: 40, step: 1, fmt: function (v) { return Math.round(v * 100) + '%'; } },
+    { key: 'shadow', label: 'Bayangan', min: 0, max: 1, step: 0.05, fmt: function (v) { return Number(v).toFixed(2); } }
+  ];
+
+  function cloneDefaults() {
+    var out = {};
+    Object.keys(DEFAULTS).forEach(function (k) { out[k] = DEFAULTS[k]; });
+    return out;
+  }
+
+  function loadLook() {
+    LOOK = cloneDefaults();
+    try {
+      var raw = localStorage.getItem(LOOK_KEY);
+      if (!raw) return;
+      var saved = JSON.parse(raw);
+      SPEC.forEach(function (sp) {
+        var v = Number(saved[sp.key]);
+        if (!isFinite(v)) return;
+        if (sp.key === 'tint') {
+          if (v >= 0 && v <= 0.4) LOOK.tint = v;
+        } else if (v >= sp.min && v <= sp.max) {
+          LOOK[sp.key] = v;
+        }
+      });
+    } catch (e) {
+      /* penyimpanan diblokir: pakai default */
+    }
+  }
+
+  function saveLook() {
+    try {
+      localStorage.setItem(LOOK_KEY, JSON.stringify(LOOK));
+    } catch (e) {
+      /* penyimpanan diblokir */
+    }
+  }
+  loadLook();
   // Luminance minimum kaca di tema terang (linear). Shader mengangkat bagian
   // yang lebih gelap dari ini ke arah putih supaya teks gelap tetap terbaca,
   // sementara bagian yang sudah terang (langit, air) dibiarkan jernih.
@@ -252,27 +311,82 @@
     return true;
   }
 
-  function loadWallpaper() {
+  function setCssWallpaper(url) {
+    document.documentElement.style.setProperty('--wallpaper', 'url("' + String(url).replace(/"/g, '\\"') + '")');
+  }
+
+  function setMsg(text) {
+    var el = document.getElementById('glass-bg-msg');
+    if (el) el.textContent = text || '';
+  }
+
+  function markActiveThumb(url) {
+    var thumbs = document.querySelectorAll('.glass-bg-thumb');
+    for (var i = 0; i < thumbs.length; i++) {
+      var on = thumbs[i].getAttribute('data-bg') === url;
+      thumbs[i].classList.toggle('active', on);
+      thumbs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function loadImageTexture(url) {
     return new Promise(function (resolve) {
       var img = new Image();
+      if (/^https?:/i.test(url)) img.crossOrigin = 'anonymous';
       img.onload = function () {
-        bgAspect = img.naturalWidth / img.naturalHeight || 1.5;
-        texture = gl.createTexture();
-        gl.bindTexture(gl.TEXTURE_2D, texture);
-        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-        resolve(true);
+        try {
+          bgAspect = img.naturalWidth / img.naturalHeight || 1.5;
+          if (!texture) texture = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, texture);
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          resolve(true);
+        } catch (err) {
+          resolve(false);
+        }
       };
-      img.onerror = function () {
-        console.warn('Glass WebGL: wallpaper gagal dimuat');
-        resolve(false);
-      };
-      img.src = WALLPAPER;
+      img.onerror = function () { resolve(false); };
+      img.src = url;
     });
+  }
+
+  function applyBackground(url, opts) {
+    opts = opts || {};
+    return loadImageTexture(url).then(function (ok) {
+      if (!ok) {
+        if (!opts.initial) {
+          setMsg('Gambar gagal dimuat. Untuk URL luar, server gambar harus mengizinkan CORS.');
+        }
+        return false;
+      }
+      currentBg = url;
+      setCssWallpaper(url);
+      markActiveThumb(url);
+      dirty = true;
+      if (!opts.initial) {
+        try {
+          localStorage.setItem(BG_KEY, url);
+          setMsg('');
+        } catch (e) {
+          setMsg('Gambar dipakai, tapi terlalu besar untuk disimpan.');
+        }
+      }
+      return true;
+    });
+  }
+
+  function storedBackground() {
+    try {
+      var v = localStorage.getItem(BG_KEY);
+      if (v) return v;
+    } catch (e) {
+      /* diabaikan */
+    }
+    return DEFAULT_BG;
   }
 
   function collectPanes() {
@@ -370,21 +484,180 @@
       data.panes.map(function (v) { return Math.round(v * 2) / 2; }).join(',')
     ].join('|');
 
-    if (sig === lastSig) return;
+    if (!dirty && sig === lastSig) return;
     lastSig = sig;
+    dirty = false;
     render(data);
+  }
+
+  function togglePanel(open) {
+    if (!panelEl || !toggleBtn) return;
+    var show = typeof open === 'boolean' ? open : panelEl.classList.contains('hidden');
+    panelEl.classList.toggle('hidden', !show);
+    toggleBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
+  }
+
+  function syncLabel(sp) {
+    var out = document.getElementById('glass-val-' + sp.key);
+    if (out) out.textContent = sp.fmt(LOOK[sp.key]);
+  }
+
+  function syncSliders() {
+    SPEC.forEach(function (sp) {
+      var el = document.getElementById('glass-' + sp.key);
+      if (!el) return;
+      el.value = String(sp.key === 'tint' ? LOOK.tint * 100 : LOOK[sp.key]);
+      syncLabel(sp);
+    });
+  }
+
+  function buildControls() {
+    if (toggleBtn) return;
+    var host = document.querySelector('.topbar-left') || document.querySelector('.topbar');
+    if (!host) return;
+
+    toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
+    toggleBtn.id = 'glass-toggle';
+    toggleBtn.className = 'icon-btn glass-toggle';
+    toggleBtn.setAttribute('aria-label', 'Atur kaca');
+    toggleBtn.setAttribute('aria-expanded', 'false');
+    toggleBtn.innerHTML =
+      '<svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" ' +
+      'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>' +
+      '<line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>' +
+      '<line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>' +
+      '<line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/>' +
+      '<line x1="17" y1="16" x2="23" y2="16"/></svg>';
+    host.appendChild(toggleBtn);
+
+    panelEl = document.createElement('aside');
+    panelEl.id = 'glass-panel';
+    panelEl.className = 'glass-panel hidden';
+    panelEl.setAttribute('aria-label', 'Pengaturan kaca');
+
+    var html =
+      '<div class="glass-panel-head"><strong>Liquid Glass</strong>' +
+      '<button type="button" class="icon-btn" id="glass-panel-close" aria-label="Tutup">' +
+      '<svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" ' +
+      'stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
+      '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>' +
+      '<div class="glass-panel-body">';
+    var group = '';
+    SPEC.forEach(function (sp) {
+      if (sp.group && sp.group !== group) {
+        group = sp.group;
+        html += '<div class="glass-group-title">' + group + '</div>';
+      }
+      html +=
+        '<label class="glass-row">' +
+        '<span class="glass-row-head"><span>' + sp.label + '</span>' +
+        '<output id="glass-val-' + sp.key + '"></output></span>' +
+        '<input type="range" id="glass-' + sp.key + '" min="' + sp.min + '" max="' + sp.max +
+        '" step="' + sp.step + '" />' +
+        '</label>';
+    });
+    html +=
+      '<div class="glass-group-title">Latar</div>' +
+      '<div class="glass-bg-grid" id="glass-bg-grid">' +
+      BACKGROUNDS.map(function (b) {
+        return '<button type="button" class="glass-bg-thumb" data-bg="' + b.url +
+          '" aria-label="Latar ' + b.label + '" aria-pressed="false" title="' + b.label + '">' +
+          '<img src="' + b.url + '" alt="" width="52" height="52" /></button>';
+      }).join('') +
+      '</div>' +
+      '<div class="glass-bg-url">' +
+      '<input type="text" id="glass-bg-url" class="input" placeholder="Tempel URL gambar" autocomplete="off" />' +
+      '<button type="button" class="btn btn-ghost btn-sm" id="glass-bg-apply">Pakai</button>' +
+      '</div>' +
+      '<div class="glass-bg-row">' +
+      '<button type="button" class="btn btn-ghost btn-sm" id="glass-bg-upload">Unggah gambar</button>' +
+      '<input type="file" id="glass-bg-file" accept="image/*" hidden />' +
+      '</div>' +
+      '<p class="glass-bg-msg" id="glass-bg-msg" role="status"></p>' +
+      '</div><div class="glass-panel-foot">' +
+      '<button type="button" class="btn btn-ghost btn-sm" id="glass-reset">Kembalikan default</button>' +
+      '</div>';
+    panelEl.innerHTML = html;
+    document.body.appendChild(panelEl);
+
+    SPEC.forEach(function (sp) {
+      var el = document.getElementById('glass-' + sp.key);
+      el.addEventListener('input', function () {
+        var raw = parseFloat(el.value);
+        LOOK[sp.key] = sp.key === 'tint' ? raw / 100 : raw;
+        syncLabel(sp);
+        saveLook();
+        dirty = true;
+      });
+    });
+
+    // Latar: preset, URL, atau unggah berkas gambar.
+    var bgGrid = document.getElementById('glass-bg-grid');
+    bgGrid.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('.glass-bg-thumb') : null;
+      if (!t) return;
+      applyBackground(t.getAttribute('data-bg'));
+    });
+    var bgUrlEl = document.getElementById('glass-bg-url');
+    function applyUrlInput() {
+      var u = String(bgUrlEl.value || '').trim();
+      if (!u) {
+        setMsg('Tempel URL gambar dulu.');
+        return;
+      }
+      applyBackground(u);
+    }
+    document.getElementById('glass-bg-apply').addEventListener('click', applyUrlInput);
+    bgUrlEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        applyUrlInput();
+      }
+    });
+    var bgFile = document.getElementById('glass-bg-file');
+    document.getElementById('glass-bg-upload').addEventListener('click', function () { bgFile.click(); });
+    bgFile.addEventListener('change', function () {
+      var file = bgFile.files && bgFile.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () { applyBackground(String(reader.result)); };
+      reader.readAsDataURL(file);
+    });
+    markActiveThumb(currentBg);
+    if (/^https?:/i.test(currentBg)) bgUrlEl.value = currentBg;
+
+    toggleBtn.addEventListener('click', function () { togglePanel(); });
+    document.getElementById('glass-panel-close').addEventListener('click', function () { togglePanel(false); });
+    document.getElementById('glass-reset').addEventListener('click', function () {
+      var d = cloneDefaults();
+      Object.keys(d).forEach(function (k) { LOOK[k] = d[k]; });
+      saveLook();
+      syncSliders();
+      dirty = true;
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && panelEl && !panelEl.classList.contains('hidden')) togglePanel(false);
+    });
+    syncSliders();
   }
 
   function disable() {
     running = false;
     document.body.classList.remove('glass-webgl');
     ready = false;
+    togglePanel(false);
+    if (toggleBtn) toggleBtn.classList.add('hidden');
   }
 
   function enable() {
     if (!canvas || !gl || !texture) return;
+    buildControls();
+    if (toggleBtn) toggleBtn.classList.remove('hidden');
     document.body.classList.add('glass-webgl');
     ready = true;
+    dirty = true;
     if (!running) {
       running = true;
       lastSig = '';
@@ -427,12 +700,19 @@
       disable();
     });
 
-    loadWallpaper().then(function (ok) {
-      if (!ok) {
-        if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+    var savedBg = storedBackground();
+    applyBackground(savedBg, { initial: true }).then(function (ok) {
+      if (ok) {
+        enable();
         return;
       }
-      enable();
+      if (savedBg !== DEFAULT_BG) {
+        return applyBackground(DEFAULT_BG, { initial: true }).then(function (ok2) {
+          if (ok2) enable();
+          else if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
+        });
+      }
+      if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
     });
 
     if (reduceQuery) {
@@ -447,7 +727,11 @@
 
   App.glassWebGL = {
     ready: function () { return ready; },
-    look: LOOK
+    look: LOOK,
+    defaults: DEFAULTS,
+    backgrounds: BACKGROUNDS,
+    background: function () { return currentBg; },
+    setBackground: function (url) { return applyBackground(url); }
   };
 
   if (document.readyState === 'loading') {
