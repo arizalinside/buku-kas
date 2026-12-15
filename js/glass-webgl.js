@@ -84,8 +84,13 @@
   // Menerapkan nilai kontrol ke semua permukaan kaca CSS (sidebar, tab bar,
   // topbar, modal, tombol, input): blur, tint, kekuatan rim (specular/IOR/
   // ketebalan/bezel), dan bayangan.
+  function isDarkUi() {
+    var darkTheme = (document.documentElement.getAttribute('data-theme') || 'light') === 'dark';
+    return darkTheme || !!LOOK.dim;
+  }
+
   function syncCssFromLook() {
-    var dark = (document.documentElement.getAttribute('data-theme') || 'light') === 'dark';
+    var dark = isDarkUi();
     var t = Math.max(0, Math.min(1, LOOK.tint));
     var tr = Math.max(0, Math.min(1, LOOK.transparency || 0));
 
@@ -704,7 +709,7 @@
     g.uniform1f(u.uTint, LOOK.tint);
     g.uniform1f(u.uShadow, LOOK.shadow);
     g.uniform1f(u.uTransparency, LOOK.transparency || 0);
-    g.uniform1f(u.uDark, (document.documentElement.getAttribute('data-theme') || 'light') === 'dark' ? 1.0 : 0.0);
+    g.uniform1f(u.uDark, isDarkUi() ? 1.0 : 0.0);
     g.uniform1f(u.uFront, st.front ? 1.0 : 0.0);
 
     g.activeTexture(g.TEXTURE0);
@@ -733,6 +738,7 @@
       lastTheme = theme;
       scrim = parseRGBA(getComputedStyle(document.body, '::after').backgroundColor);
       if (panelEl) syncCssFromLook();
+      if (panelEl) applyDim();
       dirty = true;
     }
 
@@ -755,8 +761,14 @@
 
   // Panel ditempatkan tepat di bawah tombol kontrol, tepi kanannya sejajar.
   function applyDim() {
-    document.body.classList.toggle('dim-bg', !!LOOK.dim);
+    var dim = !!LOOK.dim;
+    document.body.classList.toggle('dim-bg', dim);
+    // Pelapis gelap membuat latar gelap, jadi seluruh teks ikut memakai
+    // palet terang (seragam) meskipun temanya terang.
+    var darkTheme = (document.documentElement.getAttribute('data-theme') || 'light') === 'dark';
+    document.documentElement.setAttribute('data-tone', darkTheme || dim ? 'dark' : 'light');
     scrim = parseRGBA(getComputedStyle(document.body, '::after').backgroundColor);
+    if (panelEl) syncCssFromLook();
     dirty = true;
   }
 

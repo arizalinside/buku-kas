@@ -406,9 +406,9 @@ body::after {
   background-color: var(--wallpaper-scrim);
 }
 
-/* Pelapis gelap di latar hanya ada di tema gelap dan aktif lewat centang
-   di panel kontrol. */
-:root[data-theme='dark'] body.dim-bg::after {
+/* Pelapis gelap di latar aktif lewat centang di panel kontrol, di tema
+   terang maupun gelap. */
+body.dim-bg::after {
   background-color: rgba(8, 10, 14, 0.4);
 }
 
@@ -645,11 +645,6 @@ body .topbar.is-scrolled .glass-toggle {
   font-size: 0.8125rem;
   color: var(--ink);
   cursor: pointer;
-}
-
-/* Centang pelapis gelap hanya relevan di tema gelap. */
-:root:not([data-theme='dark']) .glass-check {
-  display: none;
 }
 
 .glass-check input[type='checkbox'] {
