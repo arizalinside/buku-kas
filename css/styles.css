@@ -874,26 +874,9 @@ body.is-syncing::before {
   transition: opacity 0.3s ease;
 }
 
-/* Pita scroll edge effect di bawah topbar: konten memudar dan memburam
-   tepat sebelum lewat di bawah bar, seperti scroll edge effect iOS. */
-.topbar::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 100%;
-  height: 18px;
-  pointer-events: none;
-  -webkit-backdrop-filter: blur(7px);
-  backdrop-filter: blur(7px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.topbar.is-scrolled::before,
-.topbar.is-scrolled::after {
+/* Tidak ada pita blur terpisah di bawah topbar: blur utama sudah memudar
+   mulus lewat mask, jadi tidak ada garis/tepi yang terlihat di bawah header. */
+.topbar.is-scrolled::before {
   opacity: 1;
 }
 
@@ -1524,7 +1507,6 @@ body.is-syncing::before {
 
 .debt-main {
   padding-bottom: var(--s-3);
-  border-bottom: 0.5px solid var(--rule);
   margin-bottom: var(--s-3);
 }
 
@@ -2798,8 +2780,6 @@ code {
   align-items: baseline;
   gap: var(--s-2);
   margin-bottom: var(--s-5);
-  padding-bottom: var(--s-3);
-  border-bottom: 0.5px solid var(--rule);
 }
 
 .auth-brand-name {
@@ -3775,7 +3755,6 @@ code {
 
   .sidebar,
   .topbar::before,
-  .topbar::after,
   .tabbar,
   .modal,
   .chart-tip,
@@ -3853,10 +3832,6 @@ code {
 
   .toast {
     background: #1c1c1e;
-  }
-
-  .topbar::after {
-    display: none;
   }
 
   .add-menu {

@@ -54,6 +54,7 @@
     specular: 0.55,
     tint: 0.08,
     transparency: 0,
+    clarity: 0.5,
     shadow: 0.5
   };
   var LOOK = {};
@@ -82,10 +83,13 @@
     var dark = (document.documentElement.getAttribute('data-theme') || 'light') === 'dark';
     var t = Math.max(0, Math.min(1, LOOK.tint));
     var tr = Math.max(0, Math.min(1, LOOK.transparency || 0));
+    var cl = Math.max(0, Math.min(1, LOOK.clarity == null ? 0.5 : LOOK.clarity));
+    // Kejernihan 100% membuat isi kaca CSS bening total; 50% = nilai sekarang.
+    var clScale = Math.max(0, 2 * (1 - cl));
 
     function tinted(rgb, a) {
       var baseAlpha = (1 - t) * a + t;
-      var alpha = baseAlpha * (1 - tr);
+      var alpha = Math.min(1, baseAlpha * clScale * (1 - tr));
       if (alpha < 0.001) return 'rgba(' + rgb.join(',') + ',0)';
       var c = rgb.map(function (ch) {
         return Math.round(((1 - t) * a * ch + t * 255) / baseAlpha);
@@ -162,7 +166,8 @@
     { group: 'Tampilan', key: 'blur', label: 'Blur', min: 0, max: 12, step: 0.5, fmt: function (v) { return Number(v).toFixed(1); } },
     { key: 'specular', label: 'Specular', min: 0, max: 1, step: 0.05, fmt: function (v) { return Number(v).toFixed(2); } },
     { key: 'transparency', label: 'Transparansi', min: 0, max: 100, step: 1, fmt: function (v) { return Math.round(v * 100) + '%'; } },
-    { key: 'tint', label: 'Tint', min: 0, max: 100, step: 1, fmt: function (v) { return Math.round(v * 100) + '%'; } },
+    { key: 'clarity', label: 'Kejernihan', min: 0, max: 100, step: 1, fmt: function (v) { return Math.round(v * 100) + '%'; } },
+    { key: 'tint', label: 'Tint', min: 0, max: 40, step: 1, fmt: function (v) { return Math.round(v * 100) + '%'; } },
     { key: 'shadow', label: 'Bayangan', min: 0, max: 1, step: 0.05, fmt: function (v) { return Number(v).toFixed(2); } }
   ];
 
@@ -181,8 +186,9 @@
       SPEC.forEach(function (sp) {
         var v = Number(saved[sp.key]);
         if (!isFinite(v)) return;
-        if (sp.key === 'tint' || sp.key === 'transparency') {
-          if (v >= 0 && v <= 1) LOOK[sp.key] = v;
+        if (sp.key === 'tint' || sp.key === 'transparency' || sp.key === 'clarity') {
+          var max = sp.key === 'tint' ? 0.4 : 1;
+          if (v >= 0 && v <= max) LOOK[sp.key] = v;
         } else if (v >= sp.min && v <= sp.max) {
           LOOK[sp.key] = v;
         }
@@ -683,8 +689,13 @@
     g.uniform1f(u.uTint, LOOK.tint);
     g.uniform1f(u.uShadow, LOOK.shadow);
     g.uniform1f(u.uTransparency, LOOK.transparency || 0);
-    g.uniform1f(u.uMinLum, lastTheme === 'dark' ? 0.0 : MIN_LUM_LIGHT);
-    g.uniform1f(u.uMaxLum, lastTheme === 'dark' ? MAX_LUM_DARK : 0.0);
+    var cl = Math.max(0, Math.min(1, LOOK.clarity == null ? 0.5 : LOOK.clarity));
+    // Kejernihan: 50% = nilai adaptif sekarang, 100% = kaca jernih tanpa
+    // pengangkatan/penurunan luminance (seperti demo repo), 0% = lebih keruh.
+    var minLum = lastTheme === 'dark' ? 0.0 : MIN_LUM_LIGHT * 2 * (1 - cl);
+    var maxLum = lastTheme === 'dark' ? MAX_LUM_DARK * Math.pow(10, (cl - 0.5) * 1.1) : 0.0;
+    g.uniform1f(u.uMinLum, minLum);
+    g.uniform1f(u.uMaxLum, maxLum);
     g.uniform1f(u.uFront, st.front ? 1.0 : 0.0);
 
     g.activeTexture(g.TEXTURE0);
@@ -773,7 +784,8 @@
     SPEC.forEach(function (sp) {
       var el = document.getElementById('glass-' + sp.key);
       if (!el) return;
-      el.value = String(sp.key === 'tint' || sp.key === 'transparency' ? LOOK[sp.key] * 100 : LOOK[sp.key]);
+      var frac = sp.key === 'tint' || sp.key === 'transparency' || sp.key === 'clarity';
+      el.value = String(frac ? LOOK[sp.key] * 100 : LOOK[sp.key]);
       syncLabel(sp);
     });
   }
@@ -853,7 +865,7 @@
       var el = document.getElementById('glass-' + sp.key);
       el.addEventListener('input', function () {
         var raw = parseFloat(el.value);
-        LOOK[sp.key] = sp.key === 'tint' || sp.key === 'transparency' ? raw / 100 : raw;
+        LOOK[sp.key] = sp.key === 'tint' || sp.key === 'transparency' || sp.key === 'clarity' ? raw / 100 : raw;
         syncLabel(sp);
         saveLook();
         syncCssFromLook();
