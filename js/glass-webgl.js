@@ -57,11 +57,13 @@
     specular: 0.55,
     tint: 0.08,
     transparency: 0,
-    clarity: 0.5,
+    clarity: 1,
     shadow: 0.5
   };
   var LOOK = {};
-  var LOOK_KEY = 'kasbuku.glass.v1';
+  // v2: default Kejernihan pindah ke 100% (tanpa lapisan keruh tambahan)
+  // supaya tint 8% tampil seperti demo repo, bukan putih susu.
+  var LOOK_KEY = 'kasbuku.glass.v2';
   var dirty = false;
   var toggleBtn = null;
   var panelEl = null;
@@ -86,9 +88,10 @@
     var dark = (document.documentElement.getAttribute('data-theme') || 'light') === 'dark';
     var t = Math.max(0, Math.min(1, LOOK.tint));
     var tr = Math.max(0, Math.min(1, LOOK.transparency || 0));
-    var cl = Math.max(0, Math.min(1, LOOK.clarity == null ? 0.5 : LOOK.clarity));
-    // Kejernihan 100% membuat isi kaca CSS bening total; 50% = nilai sekarang.
-    var clScale = Math.max(0, 2 * (1 - cl));
+    var cl = Math.max(0, Math.min(1, LOOK.clarity == null ? 1 : LOOK.clarity));
+    // Kejernihan 100% = isi kaca CSS seperti biasa; makin kecil makin keruh
+    // (isi kaca makin pekat).
+    var clScale = 1 + (1 - cl) * 0.6;
 
     function tinted(rgb, a) {
       var baseAlpha = (1 - t) * a + t;
@@ -695,14 +698,16 @@
     g.uniform1f(u.uTint, LOOK.tint);
     g.uniform1f(u.uShadow, LOOK.shadow);
     g.uniform1f(u.uTransparency, LOOK.transparency || 0);
-    var cl = Math.max(0, Math.min(1, LOOK.clarity == null ? 0.5 : LOOK.clarity));
-    // Kejernihan: 50% = nilai adaptif sekarang, 100% = kaca jernih tanpa
-    // pengangkatan/penurunan luminance (seperti demo repo), 0% = lebih keruh.
-    // Pengangkatan/penurunan itu bagian dari selubung tint: saat tint 0%
-    // tidak ada selubung sama sekali, jadi kaca jernih persis seperti repo.
+    var cl = Math.max(0, Math.min(1, LOOK.clarity == null ? 1 : LOOK.clarity));
+    // Kejernihan: 100% = kaca jernih tanpa pengangkatan/penurunan luminance
+    // (persis demo repo), 0% = keruh. Pengangkatan/penurunan itu bagian dari
+    // selubung tint: saat tint 0% tidak ada selubung sama sekali.
     var veil = Math.min(1, Math.max(0, LOOK.tint || 0) / 0.08);
-    var minLum = lastTheme === 'dark' ? 0.0 : MIN_LUM_LIGHT * 2 * (1 - cl) * veil;
-    var maxLum = lastTheme === 'dark' ? MAX_LUM_DARK * Math.pow(10, (cl - 0.5) * 1.1) * veil : 0.0;
+    var frost = 1 - cl;
+    var minLum = lastTheme === 'dark' ? 0.0 : MIN_LUM_LIGHT * 2 * frost * veil;
+    var maxLum = lastTheme === 'dark'
+      ? MAX_LUM_DARK * Math.pow(10, (cl - 0.5) * 3.0) * veil
+      : 0.0;
     g.uniform1f(u.uMinLum, minLum);
     g.uniform1f(u.uMaxLum, maxLum);
     g.uniform1f(u.uFront, st.front ? 1.0 : 0.0);
