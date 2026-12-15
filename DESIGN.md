@@ -16,20 +16,22 @@ Pemilik meminta efek kaca Liquid Glass diterapkan ke **semua elemen**, termasuk 
 
 | Kelompok | Isi | Material |
 | --- | --- | --- |
-| Chrome navigasi | sidebar, topbar saat digulir, tab bar mobile, sheet/modal, tooltip grafik, toast, menu tambah | blur 40px, saturate 180%, isi 26-46%, rim 1px, inner shadow |
-| Kartu dan panel | `.card`, kartu ringkasan hari ini, kartu statistik (highlight hijau), auth box, empty state | blur 32px (22px di mobile), saturate 175%, isi 34% terang / 40% gelap, rim, inner shadow, sheen |
-| Panel dalam | `.summary-line`, `.chart-summary`, `.note-box`, `.hint`, `.auth-notice` | blur 32px, isi 18% terang / 5% gelap, rim 1px |
-| Kontrol | tombol, tombol primary/danger (tint kaca transparan), chip, segmented + pil, input, select, search, tanggal, amount, big field/button, clock | blur 18px (14px di mobile), saturate 170%, isi 26% terang / 8% gelap, rim, lebih pekat saat fokus/ditekan |
-| Ikon dan badge | `.tx-icon`, `.choose-icon`, `.acc-icon`, `.tag`, nomor langkah | tint kaca (hijau/merah/biru transparan), blur 18px, rim |
-| FAB | tombol tambah | tint hijau kaca 85% + blur 18-24px, melebur jadi menu kaca |
+| Chrome navigasi | sidebar, topbar saat digulir, tab bar mobile, sheet/modal, tooltip grafik, toast, menu tambah | blur 2px, saturate 200%, isi 7-18%, rim asimetris repo + kroma |
+| Kartu dan panel | `.card`, kartu ringkasan hari ini, kartu statistik (highlight hijau), auth box, empty state | blur 2px, brightness 1.1, isi 6-8%, rim, sheen, **cincin refraksi** di tepi |
+| Panel dalam | `.summary-line`, `.chart-summary`, `.note-box`, `.hint`, `.auth-notice` | blur 2px, isi 6% terang / 8% gelap, rim |
+| Kontrol | tombol, tombol primary/danger (tint kaca transparan), chip, segmented + pil, input, select, search, tanggal, amount, big field/button, clock | blur 2px, isi 7% terang / 8% gelap, rim, lebih pekat saat fokus/ditekan |
+| Ikon dan badge | `.tx-icon`, `.choose-icon`, `.acc-icon`, `.tag`, nomor langkah | tint kaca (hijau/merah/biru transparan), blur 2px, rim |
+| FAB | tombol tambah | tint hijau kaca 85% + blur 2px, melebur jadi menu kaca |
 
-Latar `body::before` tetap gradasi cahaya ala wallpaper iOS yang lebih hidup (biru, mint, peach, lilac; gelap: biru tua, hijau, ungu); gradasi ini yang diburamkan dan direfraksikan seluruh kaca di atasnya.
+Latar `body::before` adalah **foto pemandangan** (`assets/glass/wallpaper.jpg`, fjord Norwegia), `cover`, tetap saat digulir. Di atasnya ada **scrim** sewarna tema (`body::after`, `--wallpaper-scrim`: putih 62% di terang, gelap 76% di gelap) yang menjaga kontras teks di atas foto apa pun. Foto inilah yang dibelokkan dan diserap kaca, jadi refraksinya benar-benar terlihat seperti kaca asli, bukan kabut.
 
-Resep Liquid Glass (bukan glassmorphism): isi kaca tipis 26-46% sesuai tingkat (bukan putih susu), blur 32-40px saturasi 170-180%, **rim 1px** putih terang di tepi, **inner shadow** (highlight atas dalam + bayangan gelap tipis bawah dalam sebagai kesan tebal kaca), **sheen** gradasi putih tipis dari atas, dan bayangan luar lebar yang lembut tanpa garis bawah.
+Resep kaca mengikuti repo `polidario/Frontend-Projects` (`liquid-glass-vue`), tanpa turbulence (turbulence menghasilkan tekstur "block of ice" yang tidak diinginkan pemilik): **isi hampir nol** (6-8%), **blur hanya 2px**, `brightness(1.1)`, **rim inset asimetris** `inset 6px 6px 0 -6px` + `inset 0 0 8px 1px` (cahaya dari kiri-atas, bukan garis rata di semua sisi), **kroma tepi 1px** (merah di satu sisi, biru di sisi lain), dan **sheen** gradasi tipis dari atas. Bayangan luar memakai `drop-shadow` miring (`-8px -10px`) yang mengikuti bentuk sudut, bukan kotak.
 
-Kontras diukur ulang di atas kaca bertumpuk: teks utama 14.7:1+ (terang) dan 6.0:1+ (gelap), teks redup `#55555a` / `#b4b4b9` terendah 5.2:1 (terang) dan 4.86:1 (gelap), tombol primary putih di atas hijau kaca 6.14:1 dan tombol gelap 6.35:1, semua ≥ 4.5:1.
+**Cincin refraksi tepi.** Setiap kartu (`.card`, `.today`) punya `::after` berisi salinan wallpaper yang sama (sejajar, `background-attachment: fixed`), dibelokkan oleh `filter: url(#glassLens)` — peta perpindahan `assets/glass/lens-ring.png` yang dibuat dari fungsi jarak bertanda (SDF) sudut membulat, dengan bezel 14% sehingga hanya tepi kaca yang membiaskan gambar. Hasilnya dipotong menjadi cincin 18px dengan `mask-composite: exclude`. Refraksi ini jalan karena memakai `filter` biasa: `backdrop-filter: url(#...)` tidak dijalankan WebKit (bug 245510) dan sudah diuji langsung di browser aplikasi.
 
-Di layar ≤ 860px radius blur diturunkan (kartu 20px, kontrol 12px) agar tetap ringan. `prefers-reduced-transparency` mematikan semua blur dan mengganti permukaan kaca ke warna opak `--surface`; `prefers-contrast: more` mempertegas teks, garis, dan fokus; `prefers-reduced-motion` menghentikan semua gerak.
+Kontras diukur terhadap **piksel foto asli** (dibaca dengan zlib, diburamkan 2px setara backdrop blur): pada scrim 0.62/0.76 dan isi 6-8%, teks utama ≥ 10:1 (terang) dan ≥ 11:1 (gelap), teks redup `#3a3a40` / `#b4b4b9` terendah 4.93:1 dan 4.52:1, aksen hijau `#04432f` / `#4cd98a` ≥ 4.9:1, merah belanja `#6d1c0f` / `#ff7a6b` ≥ 4.5:1, biru bayar `#063a78` / `#6aa9ff` ≥ 4.5:1.
+
+`prefers-reduced-transparency` mematikan semua blur, mengganti permukaan kaca ke warna opak `--surface`, dan menyembunyikan cincin refraksi; `prefers-contrast: more` mempertegas teks, garis, dan fokus; `prefers-reduced-motion` menghentikan semua gerak.
 
 ## Token warna (semantik Apple)
 

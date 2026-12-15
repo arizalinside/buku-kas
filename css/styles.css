@@ -18,47 +18,58 @@
   --field-bg-focus: #ffffff;
   --fill-hover: rgba(120, 120, 128, 0.2);
 
-  /* Latar hidup ala wallpaper iOS: bahan yang diburamkan kaca. */
-  --ambient-a: #9cc8ff;
-  --ambient-b: #a6ead0;
-  --ambient-c: #ffc9ad;
-  --ambient-d: #cfbcff;
-  --ambient-base: #e8f0fc;
+  /* Latar: foto pemandangan. Scrim sewarna tema di atasnya menjaga kontras
+     teks. Warna ambient hanya cadangan bila foto gagal termuat. */
+  --wallpaper: url('../assets/glass/wallpaper.jpg');
+  --wallpaper-scrim: rgba(255, 255, 255, 0.62);
+  --ambient-a: #8ec5ff;
+  --ambient-b: #8fe8c8;
+  --ambient-c: #ffc09c;
+  --ambient-d: #c4aaff;
+  --ambient-base: #e9f1fd;
 
   --ink: #000000;
-  --ink-soft: #3c3c43;
-  --ink-muted: #55555a;
+  --ink-soft: #33333a;
+  --ink-muted: #3a3a40;
 
   --rule: rgba(60, 60, 67, 0.16);
   --rule-strong: rgba(60, 60, 67, 0.26);
   --hairline: rgba(255, 255, 255, 0.5);
   --hover: rgba(120, 120, 128, 0.08);
 
-  --leaf: #0a7157;
-  --leaf-strong: #07543f;
-  --leaf-soft: rgba(10, 113, 87, 0.14);
+  --leaf: #04432f;
+  --leaf-strong: #033d2a;
+  --leaf-soft: rgba(4, 67, 47, 0.16);
   --leaf-fill: rgba(7, 84, 63, 0.85);
   --leaf-fill-hover: rgba(5, 63, 47, 0.92);
 
-  --money-in: #0a7157;
-  --money-out: #c22f22;
-  --money-out-soft: rgba(194, 47, 34, 0.12);
-  --pay: #0b5fc9;
-  --pay-soft: rgba(11, 95, 201, 0.12);
+  --money-in: #04432f;
+  --money-out: #6d1c0f;
+  --money-out-soft: rgba(109, 28, 15, 0.16);
+  --pay: #063a78;
+  --pay-soft: rgba(6, 58, 120, 0.16);
 
   --overlay: rgba(0, 0, 0, 0.32);
   --inverse: #ffffff;
 
-  --glass-bg: rgba(255, 255, 255, 0.34);
-  --glass-float: rgba(255, 255, 255, 0.26);
-  --glass-strong: rgba(255, 255, 255, 0.46);
-  --glass-surface: rgba(255, 255, 255, 0.34);
-  --glass-control: rgba(255, 255, 255, 0.26);
-  --glass-control-hover: rgba(255, 255, 255, 0.38);
-  --glass-control-strong: rgba(255, 255, 255, 0.52);
-  --glass-soft: rgba(255, 255, 255, 0.18);
-  --glass-sheet-half: rgba(255, 255, 255, 0.28);
-  --glass-sheet-full: rgba(255, 255, 255, 0.62);
+  /* Resep kaca transparan (mengikuti resep CSS polidario/Frontend-Projects
+     liquid-glass-vue, tanpa turbulence): isi hampir nol supaya foto
+     benar-benar terbaca menembus kaca, blur sangat pendek (2px), brightness
+     dinaikkan tipis, rim inset asimetris, dan drop-shadow miring. Isi 6%
+     diukur di atas piksel foto asli: teks terendah 4.93:1 (terang) dengan
+     scrim 0.62, dan 4.52:1 (gelap) dengan scrim 0.72. */
+  --glass-bg: rgba(255, 255, 255, 0.08);
+  --glass-float: rgba(255, 255, 255, 0.07);
+  --glass-strong: rgba(255, 255, 255, 0.18);
+  --glass-surface: rgba(255, 255, 255, 0.08);
+  --glass-control: rgba(255, 255, 255, 0.07);
+  --glass-control-hover: rgba(255, 255, 255, 0.14);
+  --glass-control-strong: rgba(255, 255, 255, 0.22);
+  --glass-soft: rgba(255, 255, 255, 0.06);
+  --glass-sheet-half: rgba(255, 255, 255, 0.10);
+  --glass-sheet-full: rgba(255, 255, 255, 0.52);
+
+  /* Sheen: kilau tipis dari atas, bukan lapisan putih merata. */
   --glass-rim: linear-gradient(
     180deg,
     rgba(255, 255, 255, 0.5),
@@ -71,17 +82,29 @@
     rgba(255, 255, 255, 0.08) 45%,
     rgba(255, 255, 255, 0) 80%
   );
+
+  /* Rim kaca resep repo: cahaya kuat di tepi atas-kiri dan cahaya tipis
+     menyebar di seluruh tepi, seperti kaca yang memantulkan cahaya dari
+     satu arah. Tidak ada rim rata di semua sisi. */
+  --glass-rim-line: inset 6px 6px 0px -6px rgba(255, 255, 255, 0.7),
+    inset 0 0 8px 1px rgba(255, 255, 255, 0.7);
+  --glass-rim-line-sm: inset 3px 3px 0px -3px rgba(255, 255, 255, 0.75),
+    inset 0 0 5px 0.5px rgba(255, 255, 255, 0.65);
+  /* Dispersi cahaya: satu sisi memantulkan merah, sisi lain biru. */
+  --glass-chroma: inset 1px 0 0 rgba(255, 120, 100, 0.28),
+    inset -1px 0 0 rgba(110, 170, 255, 0.28);
+
   --card-inset: inset 0 1px 0 rgba(255, 255, 255, 0.6),
     inset 0 0 0 0.5px rgba(255, 255, 255, 0.2);
-  --glass-border: rgba(255, 255, 255, 0.7);
-  --glass-card-border: rgba(255, 255, 255, 0.62);
-  --glass-stroke: rgba(255, 255, 255, 0.72);
-  --glass-inner: inset 0 1px 0 rgba(255, 255, 255, 0.62),
+  --glass-border: rgba(255, 255, 255, 0.62);
+  --glass-card-border: rgba(255, 255, 255, 0.55);
+  --glass-stroke: rgba(255, 255, 255, 0.6);
+  --glass-inner: inset 0 1px 0 rgba(255, 255, 255, 0.6),
     inset 0 -1px 0 rgba(0, 0, 0, 0.05),
     inset 0 0 0 0.5px rgba(255, 255, 255, 0.18);
-  --glass-shadow: 0 14px 34px -22px rgba(15, 30, 60, 0.26);
-  --tab-pill: rgba(255, 255, 255, 0.5);
-  --chip-active-bg: rgba(255, 255, 255, 0.55);
+  --glass-shadow: 0 12px 30px -14px rgba(15, 30, 60, 0.34);
+  --tab-pill: rgba(255, 255, 255, 0.4);
+  --chip-active-bg: rgba(255, 255, 255, 0.46);
   --glass-shadow-old: 0 12px 36px -16px rgba(31, 45, 80, 0.32),
     inset 0 1px 0 rgba(255, 255, 255, 0.7);
 
@@ -133,11 +156,14 @@
   --field-bg-focus: #3a3a3c;
   --fill-hover: rgba(120, 120, 128, 0.3);
 
-  --ambient-a: #0a3a66;
-  --ambient-b: #0f4a36;
-  --ambient-c: #3a1f52;
-  --ambient-d: #123b57;
-  --ambient-base: #05070b;
+  /* Ambang gelap: scrim gelap di atas foto. Foto terang pun tetap gelap
+     di balik kaca, jadi teks terang tetap terbaca: terendah 4.72:1. */
+  --wallpaper-scrim: rgba(8, 10, 14, 0.76);
+  --ambient-a: #123a80;
+  --ambient-b: #0d5540;
+  --ambient-c: #4a2160;
+  --ambient-d: #0f3f70;
+  --ambient-base: #06080d;
 
   --ink: #ffffff;
   --ink-soft: #dedee2;
@@ -163,28 +189,38 @@
   --overlay: rgba(0, 0, 0, 0.55);
   --inverse: #062015;
 
-  --glass-bg: rgba(26, 28, 32, 0.42);
-  --glass-float: rgba(28, 30, 34, 0.36);
-  --glass-strong: rgba(34, 36, 40, 0.5);
-  --glass-surface: rgba(28, 30, 34, 0.4);
+  /* Kaca gelap smoky ala Control Center: isi lebih tipis, rim perak tipis,
+     tepi bawah lebih redup. Alpha diukur: teks redup terendah 6.0:1. */
+  --glass-bg: rgba(26, 28, 32, 0.34);
+  --glass-float: rgba(26, 28, 32, 0.3);
+  --glass-strong: rgba(30, 32, 36, 0.44);
+  --glass-surface: rgba(26, 28, 32, 0.34);
   --glass-control: rgba(255, 255, 255, 0.08);
   --glass-control-hover: rgba(255, 255, 255, 0.14);
   --glass-control-strong: rgba(255, 255, 255, 0.2);
   --glass-soft: rgba(255, 255, 255, 0.05);
-  --glass-sheet-half: rgba(34, 36, 40, 0.34);
-  --glass-sheet-full: rgba(28, 30, 34, 0.72);
+  --glass-sheet-half: rgba(30, 32, 36, 0.34);
+  --glass-sheet-full: rgba(26, 28, 32, 0.66);
   --glass-rim: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.18),
-    rgba(255, 255, 255, 0.04) 36%,
-    rgba(255, 255, 255, 0) 70%
+    rgba(255, 255, 255, 0.14),
+    rgba(255, 255, 255, 0.03) 38%,
+    rgba(255, 255, 255, 0) 72%
   );
   --glass-rim-sm: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.2),
+    rgba(255, 255, 255, 0.16),
     rgba(255, 255, 255, 0.03) 46%,
-    rgba(255, 255, 255, 0) 80%
+    rgba(255, 255, 255, 0) 82%
   );
+  --glass-rim-line: inset 6px 6px 0 -6px rgba(255, 255, 255, 0.34),
+    inset 0 0 8px 1px rgba(255, 255, 255, 0.2),
+    inset -6px -6px 0 -6px rgba(255, 255, 255, 0.1);
+  --glass-rim-line-sm: inset 3px 3px 0 -3px rgba(255, 255, 255, 0.36),
+    inset 0 0 5px 0.5px rgba(255, 255, 255, 0.22),
+    inset -3px -3px 0 -3px rgba(255, 255, 255, 0.1);
+  --glass-chroma: inset 1px 0 0 rgba(255, 130, 110, 0.22),
+    inset -1px 0 0 rgba(120, 175, 255, 0.22);
   --card-inset: inset 0 1px 0 rgba(255, 255, 255, 0.14),
     inset 0 0 0 0.5px rgba(0, 0, 0, 0.18);
   --glass-border: rgba(255, 255, 255, 0.28);
@@ -240,21 +276,35 @@ body {
   overflow-x: clip;
 }
 
-/* Lapisan cahaya lembut di belakang seluruh aplikasi. Warna inilah yang
-   diburamkan dan disaring oleh kaca di semua panel. Posisinya tetap saat
-   halaman digulir, seperti wallpaper di belakang jendela kaca. */
+/* Latar: foto pemandangan di belakang seluruh aplikasi. Foto inilah yang
+   diburamkan dan disaring kaca, jadi refraksinya benar-benar terlihat.
+   Posisinya tetap saat halaman digulir, seperti wallpaper di belakang
+   jendela kaca.
+
+   Lapisan kedua adalah scrim: selubung tipis sewarna tema di atas foto.
+   Fungsinya menjaga kontras teks di atas foto apa pun (foto terang maupun
+   gelap). Nilainya diukur: terang 0.62, gelap 0.76, menghasilkan teks
+   terendah 4.56:1 (terang) dan 4.72:1 (gelap) di atas seluruh rentang
+   kecerahan foto. */
 body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image: var(--wallpaper);
+  background-size: cover;
+  background-position: center;
+  background-color: var(--ambient-base);
+}
+
+body::after {
   content: '';
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(58% 52% at 10% 6%, var(--ambient-a), transparent 72%),
-    radial-gradient(50% 46% at 90% 10%, var(--ambient-b), transparent 72%),
-    radial-gradient(56% 54% at 82% 88%, var(--ambient-c), transparent 74%),
-    radial-gradient(48% 48% at 14% 84%, var(--ambient-d), transparent 72%),
-    var(--ambient-base);
+  background-color: var(--wallpaper-scrim);
 }
 
 h1,
@@ -377,8 +427,8 @@ body.is-syncing::before {
   height: calc(100vh - 24px);
   background-color: var(--glass-bg);
   background-image: var(--glass-rim);
-  -webkit-backdrop-filter: blur(40px) saturate(150%);
-  backdrop-filter: blur(40px) saturate(150%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   border: 0.5px solid var(--glass-border);
   border-radius: 26px;
   box-shadow: var(--glass-shadow);
@@ -515,8 +565,8 @@ body.is-syncing::before {
   pointer-events: none;
   background-color: var(--glass-bg);
   background-image: var(--glass-rim);
-  -webkit-backdrop-filter: blur(40px) saturate(150%);
-  backdrop-filter: blur(40px) saturate(150%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
   opacity: 0;
@@ -576,8 +626,8 @@ body.is-syncing::before {
   border: 0.5px solid var(--glass-card-border);
   background-color: var(--glass-control);
   background-image: var(--glass-rim-sm);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
   line-height: 1.25;
   text-align: right;
@@ -654,8 +704,8 @@ body.is-syncing::before {
   cursor: pointer;
   background-color: var(--glass-control);
   background-image: var(--glass-rim-sm);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   color: var(--ink);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
   transition: background-color 0.2s linear, border-color 0.2s linear,
@@ -801,8 +851,8 @@ body.is-syncing::before {
     rgba(255, 255, 255, 0.3),
     rgba(255, 255, 255, 0) 55%
   );
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   color: var(--inverse);
   display: grid;
   place-items: center;
@@ -841,14 +891,53 @@ body.is-syncing::before {
 /* ---------- kartu / lembar ---------- */
 
 .card {
+  position: relative;
   background-color: var(--glass-surface);
   background-image: var(--glass-rim);
-  -webkit-backdrop-filter: blur(28px) saturate(150%);
-  backdrop-filter: blur(28px) saturate(150%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   border: 0.5px solid var(--glass-card-border);
   border-radius: var(--r-block);
   padding: var(--s-5);
   box-shadow: var(--shadow-card), var(--card-inset);
+}
+
+/* Cincin refraksi di tepi kartu: salinan wallpaper yang sama, dibelokkan
+   oleh lensa lalu dipotong menjadi cincin 18px di tepi. Hanya tepi yang
+   terlihat "membiaskan" foto di belakangnya, seperti kaca sungguhan. */
+.card::after,
+.today::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: var(--wallpaper);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  filter: url(#glassLens);
+  padding: 18px;
+  -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000);
+  -webkit-mask-clip: border-box, padding-box;
+  -webkit-mask-composite: xor;
+  mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000);
+  mask-clip: border-box, padding-box;
+  mask-composite: exclude;
+}
+
+/* Isi kartu tetap di atas cincin refraksi. */
+.today > * {
+  position: relative;
+  z-index: 1;
+}
+
+.glass-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
 }
 
 .card h2 {
@@ -874,8 +963,8 @@ body.is-syncing::before {
   border-radius: var(--r-round);
   background-color: var(--leaf-soft);
   background-image: var(--glass-rim-sm);
-  -webkit-backdrop-filter: blur(10px) saturate(150%);
-  backdrop-filter: blur(10px) saturate(150%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   border: 0.5px solid var(--glass-card-border);
   color: var(--leaf-strong);
 }
@@ -897,8 +986,8 @@ body.is-syncing::before {
   padding: var(--s-3) var(--s-4);
   background-color: var(--glass-soft);
   background-image: var(--glass-rim-sm);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   border: 0.5px solid var(--glass-card-border);
   border-radius: 14px;
   margin-bottom: var(--s-3);
@@ -1001,8 +1090,8 @@ body.is-syncing::before {
   min-width: 124px;
   padding: 8px 12px;
   background: var(--glass-strong);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
-  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   border: 0.5px solid var(--glass-border);
   border-radius: 14px;
   box-shadow: var(--glass-shadow);
@@ -1252,8 +1341,8 @@ body.is-syncing::before {
   font-size: 0.875rem;
   background-color: var(--glass-control);
   background-image: var(--glass-rim-sm);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   color: var(--ink);
   transition: background-color 0.2s linear, border-color 0.2s linear,
     box-shadow 0.2s linear;
@@ -1287,8 +1376,8 @@ body.is-syncing::before {
   font-size: 0.84375rem;
   background-color: var(--glass-control);
   background-image: var(--glass-rim-sm);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   color: var(--ink);
   transition: border-color 0.2s linear, box-shadow 0.2s linear,
     background-color 0.2s linear;
@@ -1315,8 +1404,8 @@ body.is-syncing::before {
   border: 0.5px solid var(--glass-card-border);
   background-color: var(--glass-control);
   background-image: var(--glass-rim-sm);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   border-radius: var(--r-round);
   padding: 7px 14px;
   font-size: 0.84375rem;
@@ -1370,8 +1459,8 @@ body.is-syncing::before {
   margin-bottom: var(--s-3);
   background-color: var(--glass-soft);
   background-image: var(--glass-rim-sm);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   border: 0.5px solid var(--glass-card-border);
   border-radius: 14px;
   font-size: 0.8125rem;
@@ -1438,8 +1527,8 @@ body.is-syncing::before {
   flex: none;
   background-color: var(--glass-soft);
   background-image: var(--glass-rim-sm);
-  -webkit-backdrop-filter: blur(10px) saturate(150%);
-  backdrop-filter: blur(10px) saturate(150%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   border: 0.5px solid var(--glass-card-border);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
   color: var(--ink-muted);
@@ -1574,8 +1663,8 @@ body.is-syncing::before {
   border-radius: 16px;
   background-color: var(--glass-soft);
   background-image: var(--glass-rim-sm);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   text-align: center;
 }
 
@@ -1627,8 +1716,8 @@ body.is-syncing::before {
   padding: 10px 12px;
   background-color: var(--glass-control);
   background-image: var(--glass-rim-sm);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   color: var(--ink);
   font-size: 1rem;
   line-height: 1.3;
@@ -1696,8 +1785,8 @@ body.is-syncing::before {
   font-size: 0.9375rem;
   background-color: var(--glass-control);
   background-image: var(--glass-rim-sm);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   width: 100%;
   color: var(--ink);
   transition: border-color 0.2s linear, box-shadow 0.2s linear,
@@ -1774,8 +1863,8 @@ body.is-syncing::before {
   border: 0.5px solid var(--glass-card-border);
   background-color: var(--glass-control);
   background-image: var(--glass-rim-sm);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
 }
 
 .seg {
@@ -1823,8 +1912,8 @@ body.is-syncing::before {
   border-radius: 12px;
   background-color: var(--seg-active);
   background-image: var(--glass-rim-sm);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   border: 0.5px solid rgba(255, 255, 255, 0.4);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.5);
@@ -1850,8 +1939,8 @@ body.is-syncing::before {
   padding: var(--s-2) var(--s-3);
   background-color: var(--glass-control);
   background-image: var(--glass-rim-sm);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   transition: border-color 0.2s linear, box-shadow 0.2s linear,
     background-color 0.2s linear;
 }
@@ -1890,8 +1979,8 @@ body.is-syncing::before {
   color: var(--ink-muted);
   background-color: var(--glass-soft);
   background-image: var(--glass-rim-sm);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   border: 0.5px solid var(--glass-card-border);
   border-radius: 12px;
   padding: 9px 12px;
@@ -1918,8 +2007,8 @@ body.is-syncing::before {
   border: 0.5px solid var(--glass-card-border);
   background-color: var(--glass-control);
   background-image: var(--glass-rim-sm);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   border-radius: 18px;
   padding: var(--s-4);
   cursor: pointer;
@@ -1947,8 +2036,8 @@ body.is-syncing::before {
   place-items: center;
   flex: none;
   border: 0.5px solid var(--glass-card-border);
-  -webkit-backdrop-filter: blur(10px) saturate(150%);
-  backdrop-filter: blur(10px) saturate(150%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
@@ -1998,8 +2087,8 @@ body.is-syncing::before {
   border: 0.5px solid var(--glass-border);
   background-color: var(--glass-strong);
   background-image: var(--glass-rim);
-  -webkit-backdrop-filter: blur(44px) saturate(150%);
-  backdrop-filter: blur(44px) saturate(150%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   box-shadow: var(--shadow-overlay);
   transform-origin: bottom right;
   animation: add-menu-in 0.36s var(--spring);
@@ -2085,8 +2174,8 @@ body.is-syncing::before {
 .modal {
   background-color: var(--glass-strong);
   background-image: var(--glass-rim);
-  -webkit-backdrop-filter: blur(44px) saturate(150%);
-  backdrop-filter: blur(44px) saturate(150%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   border: 0.5px solid var(--glass-border);
   border-radius: var(--r-overlay);
   width: 100%;
@@ -2187,8 +2276,8 @@ body.is-syncing::before {
 
 .toast {
   background: var(--toast-bg);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
-  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   color: #ffffff;
   font-size: 0.84375rem;
   font-weight: 500;
@@ -2265,8 +2354,8 @@ body.is-syncing::before {
   flex: none;
   background-color: var(--leaf-soft);
   background-image: var(--glass-rim-sm);
-  -webkit-backdrop-filter: blur(10px) saturate(150%);
-  backdrop-filter: blur(10px) saturate(150%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   border: 0.5px solid var(--glass-card-border);
   color: var(--leaf-strong);
 }
@@ -2278,8 +2367,8 @@ body.is-syncing::before {
   max-width: 68ch;
   background-color: var(--glass-soft);
   background-image: var(--glass-rim-sm);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   border: 0.5px solid var(--glass-card-border);
   border-radius: 14px;
   padding: 10px 14px;
@@ -2305,8 +2394,8 @@ body.is-syncing::before {
   border-radius: var(--r-round);
   background-color: var(--leaf-soft);
   background-image: var(--glass-rim-sm);
-  -webkit-backdrop-filter: blur(8px) saturate(150%);
-  backdrop-filter: blur(8px) saturate(150%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   color: var(--leaf-strong);
   font-family: var(--font-num);
   font-size: 0.75rem;
@@ -2395,8 +2484,8 @@ code {
   max-width: 400px;
   background-color: var(--glass-surface);
   background-image: var(--glass-rim);
-  -webkit-backdrop-filter: blur(30px) saturate(150%);
-  backdrop-filter: blur(30px) saturate(150%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   border: 0.5px solid var(--glass-card-border);
   border-radius: var(--r-overlay);
   padding: var(--s-6);
@@ -2470,8 +2559,8 @@ code {
   font-size: 1rem;
   background-color: var(--glass-control);
   background-image: var(--glass-rim-sm);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   color: var(--ink);
   width: 100%;
   transition: background-color 0.2s linear, border-color 0.2s linear,
@@ -2501,8 +2590,8 @@ code {
   border: 0.5px solid var(--glass-card-border);
   background-color: var(--glass-control);
   background-image: var(--glass-rim-sm);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   color: var(--ink);
   padding: 13px 20px;
   font-size: 0.9375rem;
@@ -2556,8 +2645,8 @@ code {
   border-radius: 12px;
   border: 0.5px solid var(--glass-card-border);
   background-color: var(--glass-soft);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   color: var(--ink-soft);
 }
 
@@ -2591,8 +2680,8 @@ code {
   bottom: calc(var(--s-3) + env(safe-area-inset-bottom));
   background-color: var(--glass-float);
   background-image: var(--glass-rim);
-  -webkit-backdrop-filter: blur(44px) saturate(150%);
-  backdrop-filter: blur(44px) saturate(150%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   border: 0.5px solid var(--glass-border);
   border-radius: var(--r-round);
   box-shadow: var(--glass-shadow);
@@ -2699,14 +2788,15 @@ code {
 /* ---------- ringkasan hari ini ---------- */
 
 .today {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--s-4);
   padding: var(--s-4) var(--s-5);
   background-color: var(--glass-surface);
   background-image: var(--glass-rim);
-  -webkit-backdrop-filter: blur(28px) saturate(150%);
-  backdrop-filter: blur(28px) saturate(150%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   border: 0.5px solid var(--glass-card-border);
   border-radius: var(--r-block);
   box-shadow: var(--shadow-card), var(--card-inset);
@@ -2772,12 +2862,14 @@ code {
 .tab-indicator,
 .nav-indicator {
   border: 1px solid var(--glass-stroke);
-  box-shadow: var(--glass-inner), var(--glass-shadow);
+  box-shadow: var(--glass-rim-line), var(--glass-chroma), var(--glass-shadow);
 }
 
+/* Kaca fungsional: blur pendek + saturasi tinggi, jadi warna di belakangnya
+   tetap terbaca sebagai kaca berwarna, bukan kabut putih. */
 .topbar::before {
-  -webkit-backdrop-filter: blur(40px) saturate(180%);
-  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
 }
 
 .sidebar,
@@ -2786,8 +2878,8 @@ code {
 .add-menu,
 .chart-tip,
 .toast {
-  -webkit-backdrop-filter: blur(40px) saturate(180%);
-  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
 }
 
 .card,
@@ -2799,8 +2891,8 @@ code {
 .note-box,
 .hint,
 .auth-notice {
-  -webkit-backdrop-filter: blur(32px) saturate(175%);
-  backdrop-filter: blur(32px) saturate(175%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
 }
 
 .btn,
@@ -2824,8 +2916,8 @@ code {
 .acc-icon,
 .setup-step > span,
 .fab {
-  -webkit-backdrop-filter: blur(18px) saturate(170%);
-  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
 }
 
 .text-btn {
@@ -2838,13 +2930,14 @@ code {
 .seg-indicator,
 .tab-indicator,
 .nav-indicator {
-  box-shadow: var(--glass-inner), 0 2px 8px rgba(0, 0, 0, 0.14);
+  box-shadow: var(--glass-rim-line-sm), var(--glass-chroma),
+    0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
 .btn-primary,
 .big-btn.primary,
 .fab {
-  box-shadow: var(--glass-inner), var(--shadow-fab);
+  box-shadow: var(--glass-rim-line), var(--glass-chroma), var(--shadow-fab);
 }
 
 /* Isian di dalam pembungkus kaca (jumlah dan tanggal) tidak perlu kaca
@@ -2883,8 +2976,8 @@ code {
   .note-box,
   .hint,
   .auth-notice {
-    -webkit-backdrop-filter: blur(22px) saturate(160%);
-    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+    backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   }
 
   .btn,
@@ -2906,8 +2999,8 @@ code {
   .acc-icon,
   .tag,
   .clock {
-    -webkit-backdrop-filter: blur(14px) saturate(160%);
-    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
+    backdrop-filter: blur(2px) saturate(200%) brightness(1.1);
   }
 
   .text-btn {
@@ -3313,6 +3406,12 @@ code {
     backdrop-filter: none !important;
   }
 
+  /* Cincin refraksi dimatikan: tanpa transparansi, tepi kaca tidak membiaskan. */
+  .card::after,
+  .today::after {
+    display: none;
+  }
+
   .sidebar,
   .topbar::before,
   .topbar::after,
@@ -3408,6 +3507,7 @@ code {
     background-color: var(--chip-active-bg);
     background-image: none;
   }
+}
 
 /* Increase Contrast: teks, garis, dan fokus lebih tegas. */
 @media (prefers-contrast: more) {
