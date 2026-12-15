@@ -95,6 +95,9 @@
   // yang lebih gelap dari ini ke arah putih supaya teks gelap tetap terbaca,
   // sementara bagian yang sudah terang (langit, air) dibiarkan jernih.
   var MIN_LUM_LIGHT = 0.40;
+  // Di tema gelap, teks terang butuh kaca cukup gelap. Shader menurunkan
+  // luminance bagian terang kaca ke maksimum ini (skala di ruang linear).
+  var MAX_LUM_DARK = 0.045;
 
   var canvas = null;
   var gl = null;
@@ -137,6 +140,7 @@
     'uniform float uTint;',
     'uniform float uShadow;',
     'uniform float uMinLum;',
+    'uniform float uMaxLum;',
 
     'float sdRound(vec2 p, vec2 h, float r) {',
     '  vec2 q = abs(p) - h + r;',
@@ -241,6 +245,13 @@
     '          lc = min(lc * (uMinLum / max(ll, 0.0001)), vec3(1.0));',
     '          c = pow(lc, vec3(1.0 / 2.2));',
     '        }',
+    '      } else if (uMaxLum > 0.001) {',
+    '        vec3 lc = pow(max(c, vec3(0.0)), vec3(2.2));',
+    '        float ll = dot(lc, vec3(0.2126, 0.7152, 0.0722));',
+    '        if (ll > uMaxLum) {',
+    '          lc = lc * (uMaxLum / max(ll, 0.0001));',
+    '          c = pow(lc, vec3(1.0 / 2.2));',
+    '        }',
     '      }',
     '      float alpha = smoothstep(0.0, 1.5, distFromEdge);',
     '      col = mix(base, c, alpha);',
@@ -304,7 +315,7 @@
 
     [
       'uRes', 'uBg', 'uBgAspect', 'uScrim', 'uCount', 'uPanes', 'uRadii',
-      'uBezel', 'uThickness', 'uIOR', 'uBlur', 'uSpecular', 'uTint', 'uShadow', 'uMinLum'
+      'uBezel', 'uThickness', 'uIOR', 'uBlur', 'uSpecular', 'uTint', 'uShadow', 'uMinLum', 'uMaxLum'
     ].forEach(function (name) {
       uniforms[name] = gl.getUniformLocation(program, name);
     });
@@ -454,6 +465,7 @@
     gl.uniform1f(uniforms.uTint, LOOK.tint);
     gl.uniform1f(uniforms.uShadow, LOOK.shadow);
     gl.uniform1f(uniforms.uMinLum, lastTheme === 'dark' ? 0.0 : MIN_LUM_LIGHT);
+    gl.uniform1f(uniforms.uMaxLum, lastTheme === 'dark' ? MAX_LUM_DARK : 0.0);
 
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, texture);
