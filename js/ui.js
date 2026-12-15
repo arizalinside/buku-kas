@@ -410,6 +410,15 @@
     var grabber = root.querySelector('.sheet-grabber');
     var modalHead = root.querySelector('.modal-head');
 
+    // Sheet yang isinya hanya menu pendek atau konfirmasi diletakkan lebih
+    // ke tengah layar, tidak tenggelam di bawah. Form tetap mengambang dari
+    // bawah dengan jarak aman.
+    requestAnimationFrame(function () {
+      if (modalEl && modalEl.offsetHeight > 0 && modalEl.offsetHeight <= 300) {
+        backdrop.classList.add('is-short');
+      }
+    });
+
     function close() {
       ui.closeModal();
     }

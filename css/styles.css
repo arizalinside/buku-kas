@@ -2682,18 +2682,22 @@ code {
     line-height: 1.45;
   }
 
-  /* modal jadi sheet yang naik dari bawah */
+  /* modal jadi sheet mengambang ala iOS 26: tidak menempel ke bibir layar */
   .modal-backdrop {
     align-items: end;
-    padding: 0;
+    padding: 0 var(--s-2) calc(10px + env(safe-area-inset-bottom));
+  }
+
+  .modal-backdrop.is-short {
+    padding-bottom: calc(26vh + env(safe-area-inset-bottom));
   }
 
   .modal {
     max-width: none;
     width: 100%;
-    max-height: 92vh;
-    border-radius: 24px 24px 0 0;
-    padding-bottom: env(safe-area-inset-bottom);
+    max-height: calc(100dvh - 32px);
+    border-radius: 28px;
+    padding-bottom: 0;
     animation: sheet-up 0.36s var(--spring);
   }
 
@@ -2755,6 +2759,10 @@ code {
 
   .modal-foot.no-extras {
     display: none;
+  }
+
+  .modal-body {
+    padding-bottom: var(--s-4);
   }
 
   .modal-foot {
