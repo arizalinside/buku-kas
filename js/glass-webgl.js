@@ -58,6 +58,8 @@
     tint: 0.08,
     transparency: 0,
     shadow: 0.5,
+    glow: 1,
+    glowOn: true,
     dim: false,
     textColor: null
   };
@@ -109,6 +111,26 @@
       removeCssVar('--ink-soft');
       removeCssVar('--ink-muted');
     }
+  }
+
+  // Pendar (text-shadow) di sekitar teks; 100% = nilai bawaan, 0% = tanpa pendar.
+  function applyGlow() {
+    var g = LOOK.glowOn === false ? 0 : Math.max(0, Math.min(1, LOOK.glow == null ? 1 : LOOK.glow));
+    if (g <= 0.001) {
+      setCssVar('--text-glow', 'none');
+      setCssVar('--text-glow-strong', 'none');
+      return;
+    }
+    var dark = (document.documentElement.getAttribute('data-tone') || 'light') === 'dark';
+    var c = dark ? '0,0,0' : '255,255,255';
+    var a1 = (dark ? 0.45 : 0.6) * g;
+    var a2 = (dark ? 0.38 : 0.5) * g;
+    var s1 = (dark ? 0.9 : 0.95) * g;
+    var s2 = (dark ? 0.85 : 0.9) * g;
+    setCssVar('--text-glow',
+      '0 1px 8px rgba(' + c + ',' + a1.toFixed(3) + '), 0 0 2px rgba(' + c + ',' + a2.toFixed(3) + ')');
+    setCssVar('--text-glow-strong',
+      '0 1px 14px rgba(' + c + ',' + s1.toFixed(3) + '), 0 0 3px rgba(' + c + ',' + s2.toFixed(3) + ')');
   }
 
   // Menerapkan nilai kontrol ke semua permukaan kaca CSS (sidebar, tab bar,
@@ -194,6 +216,7 @@
     }
 
     applyTextColor();
+    applyGlow();
   }
 
   // Rentang tiap slider diambil dari webgl.html di repo itu.
@@ -205,7 +228,8 @@
     { key: 'specular', label: 'Specular', min: 0, max: 1, step: 0.05, fmt: function (v) { return Number(v).toFixed(2); } },
     { key: 'transparency', label: 'Transparansi', min: 0, max: 100, step: 1, fmt: function (v) { return Math.round(v * 100) + '%'; } },
     { key: 'tint', label: 'Tint', min: 0, max: 40, step: 1, fmt: function (v) { return Math.round(v * 100) + '%'; } },
-    { key: 'shadow', label: 'Bayangan', min: 0, max: 1, step: 0.05, fmt: function (v) { return Number(v).toFixed(2); } }
+    { key: 'shadow', label: 'Bayangan', min: 0, max: 1, step: 0.05, fmt: function (v) { return Number(v).toFixed(2); } },
+    { key: 'glow', label: 'Tingkat pendar', min: 0, max: 100, step: 1, fmt: function (v) { return Math.round(v * 100) + '%'; } }
   ];
 
   function cloneDefaults() {
@@ -223,7 +247,7 @@
       SPEC.forEach(function (sp) {
         var v = Number(saved[sp.key]);
         if (!isFinite(v)) return;
-        if (sp.key === 'tint' || sp.key === 'transparency') {
+        if (sp.key === 'tint' || sp.key === 'transparency' || sp.key === 'glow') {
           var max = sp.key === 'tint' ? 0.4 : 1;
           if (v >= 0 && v <= max) LOOK[sp.key] = v;
         } else if (v >= sp.min && v <= sp.max) {
@@ -231,6 +255,7 @@
         }
       });
       if (typeof saved.dim === 'boolean') LOOK.dim = saved.dim;
+      if (typeof saved.glowOn === 'boolean') LOOK.glowOn = saved.glowOn;
       if (typeof saved.textColor === 'string' && /^#[0-9a-f]{6}$/i.test(saved.textColor)) {
         LOOK.textColor = saved.textColor;
       }
@@ -862,7 +887,7 @@
     SPEC.forEach(function (sp) {
       var el = document.getElementById('glass-' + sp.key);
       if (!el) return;
-      var frac = sp.key === 'tint' || sp.key === 'transparency';
+      var frac = sp.key === 'tint' || sp.key === 'transparency' || sp.key === 'glow';
       el.value = String(frac ? LOOK[sp.key] * 100 : LOOK[sp.key]);
       syncLabel(sp);
     });
@@ -906,6 +931,13 @@
       if (sp.group && sp.group !== group) {
         group = sp.group;
         html += '<div class="glass-group-title">' + group + '</div>';
+      }
+      if (sp.key === 'glow') {
+        html +=
+          '<label class="glass-check glass-glow-toggle">' +
+          '<input type="checkbox" id="glass-glow-on" />' +
+          '<span>Pendar teks</span>' +
+          '</label>';
       }
       html +=
         '<label class="glass-row">' +
@@ -952,7 +984,7 @@
       var el = document.getElementById('glass-' + sp.key);
       el.addEventListener('input', function () {
         var raw = parseFloat(el.value);
-        LOOK[sp.key] = sp.key === 'tint' || sp.key === 'transparency' ? raw / 100 : raw;
+        LOOK[sp.key] = sp.key === 'tint' || sp.key === 'transparency' || sp.key === 'glow' ? raw / 100 : raw;
         syncLabel(sp);
         saveLook();
         syncCssFromLook();
@@ -1015,6 +1047,22 @@
     }
     syncTextColorUI();
 
+    var glowChk = document.getElementById('glass-glow-on');
+    var glowSlider = document.getElementById('glass-glow');
+    function syncGlowUI() {
+      if (glowChk) glowChk.checked = LOOK.glowOn !== false;
+      if (glowSlider) glowSlider.disabled = LOOK.glowOn === false;
+    }
+    if (glowChk) {
+      glowChk.addEventListener('change', function () {
+        LOOK.glowOn = glowChk.checked;
+        applyGlow();
+        saveLook();
+        syncGlowUI();
+      });
+    }
+    syncGlowUI();
+
     var dimEl = document.getElementById('glass-dim');
     dimEl.checked = !!LOOK.dim;
     dimEl.addEventListener('change', function () {
@@ -1034,6 +1082,7 @@
       syncSliders();
       syncCssFromLook();
       syncTextColorUI();
+      syncGlowUI();
       applyDim();
     });
     document.addEventListener('keydown', function (e) {
