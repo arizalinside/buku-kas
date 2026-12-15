@@ -445,11 +445,12 @@
         function step(now) {
           var dt = Math.min(0.032, (now - last) / 1000);
           last = now;
-          var k = 180;
-          var c = 20;
+          // Pegas kritis yang sangat cepat: lepas dalam ~0,1 detik, tanpa goyang.
+          var k = 1100;
+          var c = 66;
           velocity += (-k * bounce - c * velocity) * dt;
           bounce += velocity * dt;
-          if (Math.abs(bounce) < 0.25 && Math.abs(velocity) < 3) {
+          if (Math.abs(bounce) < 0.25 && Math.abs(velocity) < 8) {
             bounce = 0;
             pull = 0;
             springRaf = 0;
@@ -481,7 +482,7 @@
           pull += Math.abs(dy);
           bounce = (dy < 0 ? 1 : -1) * rubber(pull);
           setBounce(bounce);
-          releaseTimer = setTimeout(releaseBounce, 110);
+          releaseTimer = setTimeout(releaseBounce, 40);
         },
         { passive: false }
       );
