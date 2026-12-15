@@ -45,9 +45,8 @@ Kaca hanya terlihat bila ada warna di belakangnya, jadi `body::before` memasang 
 
 ## Gerak (MOTION 2)
 
-- Pindah halaman: konten lama geser keluar, konten baru geser masuk dari sisi arah menu (View Transitions API, cadangan Web Animations), memakai pegas `cubic-bezier(0.34, 1.2, 0.64, 1)` 0.42-0.46s. Chrome (sidebar, topbar, tab bar, FAB) diam. Alasan: memberi arah dan posisi seperti navigasi dorong iOS.
-- Tab bar mobile: pil kaca aktif meluncur di belakang tab yang dipilih (diukur di JS, bukan ganti warna mendadak). Alasan: kaca yang bergerak terasa seperti materi, bukan tombol statis.
-- Segmented control: pil kaca aktif meluncur ke pilihan baru. Alasan sama.
+- Pindah halaman: konten lama geser keluar dan mengecil sedikit, konten baru geser masuk dari sisi arah menu (View Transitions API, cadangan Web Animations), memakai pegas `cubic-bezier(0.34, 1.28, 0.5, 1)` 0.52s. Chrome (sidebar, topbar, tab bar, FAB) diam. Alasan: memberi arah dan posisi seperti navigasi dorong iOS.
+- Pil kaca navigasi (tab bar mobile, sidebar desktop, segmented control): saat pindah, pil memanjang mengikuti jarak geser (squash and stretch ala cairan), lalu menyusut ke ukuran baru dengan pegas yang sedikit melewati target, badannya mampat lalu memantul (`elastic.out`), dan kilaunya menyala sebentar. Dianimasikan GSAP lewat `ui.animatePill`; alasan: kaca liquid harus terasa seperti materi yang mengalir, bukan kotak yang bergeser kaku.
 - Transisi halaman: fade + naik 10px + skala 0.985, stagger 45ms, `power3.out`. Alasan: kontinuitas saat berpindah halaman tanpa mengganggu.
 - Angka sisa hutang naik (count-up 0.9s), progress bar mengisi dari 0. Alasan: memberi arah perhatian ke angka utama.
 - Grafik: garis digambar 0.7s dan area muncul perlahan. Alasan: menandai bahwa ini data waktu, bukan hiasan.

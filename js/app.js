@@ -44,15 +44,46 @@
     var active = tabbar.querySelector('.tab-item.active');
     if (!ind || !active) return;
 
-    if (!animate) ind.classList.add('no-anim');
-    ind.style.width = active.offsetWidth + 'px';
-    ind.style.transform = 'translateX(' + active.offsetLeft + 'px)';
-    if (!animate) {
-      void ind.offsetWidth;
-      requestAnimationFrame(function () {
-        ind.classList.remove('no-anim');
-      });
-    }
+    var to = { pos: active.offsetLeft, size: active.offsetWidth };
+    var from = App._tabPill || to;
+    var changed = !!App._tabPill && App._tabPill.pos !== to.pos;
+    App._tabPill = to;
+
+    ui.animatePill(
+      ind,
+      'x',
+      from.pos,
+      from.size,
+      to.pos,
+      to.size,
+      !!animate && changed,
+      tabbar.clientWidth
+    );
+  }
+
+  // Pil kaca yang sama untuk menu sidebar, bergerak vertikal.
+  function positionNavIndicator(animate) {
+    var nav = document.getElementById('nav');
+    if (!nav) return;
+    var ind = nav.querySelector('.nav-indicator');
+    var active = nav.querySelector('.nav-item.active');
+    if (!ind || !active) return;
+
+    var to = { pos: active.offsetTop, size: active.offsetHeight };
+    var from = App._navPill || to;
+    var changed = !!App._navPill && App._navPill.pos !== to.pos;
+    App._navPill = to;
+
+    ui.animatePill(
+      ind,
+      'y',
+      from.pos,
+      from.size,
+      to.pos,
+      to.size,
+      !!animate && changed,
+      nav.clientHeight
+    );
   }
 
   function loadPrefs() {
@@ -113,7 +144,9 @@
       App._renderedRoute = nextRoute;
 
       requestAnimationFrame(function () {
-        positionTabIndicator(!!prevRoute && prevRoute !== nextRoute);
+        var move = !!prevRoute && prevRoute !== nextRoute;
+        positionTabIndicator(move);
+        positionNavIndicator(move);
       });
     }
 
@@ -254,7 +287,10 @@
 
     var nav = document.getElementById('nav');
     var tabbar = document.getElementById('tabbar');
-    if (nav) nav.innerHTML = navHTML('nav-item', true);
+    if (nav) {
+      nav.innerHTML =
+        navHTML('nav-item', true) + '<span class="nav-indicator" aria-hidden="true"></span>';
+    }
     if (tabbar) {
       tabbar.innerHTML =
         navHTML('tab-item', false) + '<span class="tab-indicator" aria-hidden="true"></span>';
@@ -312,6 +348,7 @@
 
     window.addEventListener('resize', function () {
       positionTabIndicator(false);
+      positionNavIndicator(false);
     });
 
     // Topbar transparan di puncak halaman, lalu berubah jadi kaca lembut

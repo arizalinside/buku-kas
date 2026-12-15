@@ -217,6 +217,90 @@
     );
   };
 
+  /* ---------- pil kaca yang melar saat berpindah ---------- */
+
+  // Satu pil kaca (tab bar, sidebar, segmented) digerakkan seperti cairan:
+  // saat pindah, ukurannya memanjang mengikuti arah gerak lalu menyusut ke
+  // ukuran baru dengan pegas yang sedikit melewati target, sementara badannya
+  // sempat mampat lalu memantul. axis 'x' untuk mendatar, 'y' untuk vertikal.
+  ui.animatePill = function (el, axis, fromPos, fromSize, toPos, toSize, animate, maxSize) {
+    if (!el) return;
+    var vertical = axis === 'y';
+    var gs = window.gsap;
+    var reduce = !!(App.motion && App.motion.reduced && App.motion.reduced());
+
+    if (gs && typeof gs.killTweensOf === 'function') gs.killTweensOf(el);
+
+    function place(pos, size) {
+      if (vertical) {
+        el.style.height = size + 'px';
+        el.style.transform = 'translateY(' + pos + 'px)';
+      } else {
+        el.style.width = size + 'px';
+        el.style.transform = 'translateX(' + pos + 'px)';
+      }
+    }
+
+    if (!animate || !gs || reduce) {
+      place(toPos, toSize);
+      return;
+    }
+
+    var dist = Math.abs(toPos - fromPos);
+    var stretch = toSize + dist * 0.55 + 10;
+    if (maxSize && stretch > maxSize) stretch = maxSize;
+    if (stretch < toSize) stretch = toSize;
+
+    place(fromPos, fromSize);
+    gs.set(el, {
+      x: vertical ? 0 : fromPos,
+      y: vertical ? fromPos : 0,
+      scaleX: vertical ? 0.86 : 1,
+      scaleY: vertical ? 1 : 0.84,
+      force3D: true
+    });
+
+    var posVars = {};
+    posVars[vertical ? 'y' : 'x'] = toPos;
+    var stretchVars = {};
+    stretchVars[vertical ? 'height' : 'width'] = stretch;
+    var settleVars = {};
+    settleVars[vertical ? 'height' : 'width'] = toSize;
+
+    var tl = gs.timeline();
+    // Posisi meluncur dengan pegas khas Apple.
+    posVars.duration = 0.46;
+    posVars.ease = 'back.out(1.35)';
+    tl.to(el, posVars, 0);
+
+    // Ukuran memanjang dulu (cairan tertarik), lalu menyusut ke ukuran baru.
+    stretchVars.duration = 0.16;
+    stretchVars.ease = 'power2.out';
+    tl.to(el, stretchVars, 0);
+
+    settleVars.duration = 0.36;
+    settleVars.ease = 'back.out(1.9)';
+    tl.to(el, settleVars, 0.15);
+
+    // Badan mampat lalu memantul penuh.
+    tl.to(
+      el,
+      {
+        scaleX: 1,
+        scaleY: 1,
+        duration: 0.55,
+        ease: 'elastic.out(1, 0.55)'
+      },
+      0.1
+    );
+
+    // Kilau kaca menyala sebentar saat melar.
+    tl.to(el, { filter: 'brightness(1.14)', duration: 0.16, ease: 'power1.out' }, 0);
+    tl.to(el, { filter: 'brightness(1)', duration: 0.32, ease: 'power2.out' }, 0.18);
+
+    return tl;
+  };
+
   /* ---------- segmented control dengan pil geser ---------- */
 
   // Menambahkan pil kaca di belakang segmen aktif. Kembaliannya fungsi
@@ -229,18 +313,25 @@
     indicator.setAttribute('aria-hidden', 'true');
     container.insertBefore(indicator, container.firstChild);
 
+    var prev = null;
+
     function move(animate) {
       var active = container.querySelector('.seg.active');
       if (!active) return;
-      if (!animate) indicator.classList.add('no-anim');
-      indicator.style.width = active.offsetWidth + 'px';
-      indicator.style.transform = 'translateX(' + active.offsetLeft + 'px)';
-      if (!animate) {
-        void indicator.offsetWidth;
-        requestAnimationFrame(function () {
-          indicator.classList.remove('no-anim');
-        });
-      }
+      var to = { pos: active.offsetLeft, size: active.offsetWidth };
+      var from = prev || to;
+      var doAnim = !!animate && !!prev && prev.pos !== to.pos;
+      prev = to;
+      ui.animatePill(
+        indicator,
+        'x',
+        from.pos,
+        from.size,
+        to.pos,
+        to.size,
+        doAnim,
+        container.clientWidth
+      );
     }
 
     move(false);
