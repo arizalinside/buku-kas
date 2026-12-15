@@ -847,7 +847,8 @@ body.is-syncing::before {
   align-items: center;
   justify-content: space-between;
   gap: var(--s-4);
-  padding: 10px var(--s-6);
+  min-height: 72px;
+  padding: 16px var(--s-6);
   /* Sejajarkan jam dan tombol kontrol dengan tepi kolom konten (.view). */
   padding-inline: max(var(--s-6), calc((100% - var(--measure)) / 2 + var(--s-6)));
   background: transparent;
@@ -861,17 +862,38 @@ body.is-syncing::before {
 .topbar::before {
   content: '';
   position: absolute;
-  inset: 0;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(100% + var(--topbar-fade, 48px));
   z-index: -1;
   pointer-events: none;
   background-color: transparent;
   background-image: none;
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 68%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 68%, transparent 100%);
+  /* Blur penuh di bagian atas bar, lalu memudar perlahan melewati tepi
+     bawah header sampai hilang, jadi tidak ada garis tepi yang tegas. */
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 22%,
+    rgba(0, 0, 0, 0.85) 42%,
+    rgba(0, 0, 0, 0.55) 62%,
+    rgba(0, 0, 0, 0.25) 82%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 22%,
+    rgba(0, 0, 0, 0.85) 42%,
+    rgba(0, 0, 0, 0.55) 62%,
+    rgba(0, 0, 0, 0.25) 82%,
+    transparent 100%
+  );
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.35s ease;
 }
 
 /* Tidak ada pita blur terpisah di bawah topbar: blur utama sudah memudar
@@ -3363,7 +3385,9 @@ code {
   }
 
   .topbar {
-    padding: var(--s-2) var(--s-4);
+    min-height: 64px;
+    --topbar-fade: 44px;
+    padding: 10px var(--s-4);
   }
 
   .topbar-title {

@@ -692,8 +692,11 @@
     var cl = Math.max(0, Math.min(1, LOOK.clarity == null ? 0.5 : LOOK.clarity));
     // Kejernihan: 50% = nilai adaptif sekarang, 100% = kaca jernih tanpa
     // pengangkatan/penurunan luminance (seperti demo repo), 0% = lebih keruh.
-    var minLum = lastTheme === 'dark' ? 0.0 : MIN_LUM_LIGHT * 2 * (1 - cl);
-    var maxLum = lastTheme === 'dark' ? MAX_LUM_DARK * Math.pow(10, (cl - 0.5) * 1.1) : 0.0;
+    // Pengangkatan/penurunan itu bagian dari selubung tint: saat tint 0%
+    // tidak ada selubung sama sekali, jadi kaca jernih persis seperti repo.
+    var veil = Math.min(1, Math.max(0, LOOK.tint || 0) / 0.08);
+    var minLum = lastTheme === 'dark' ? 0.0 : MIN_LUM_LIGHT * 2 * (1 - cl) * veil;
+    var maxLum = lastTheme === 'dark' ? MAX_LUM_DARK * Math.pow(10, (cl - 0.5) * 1.1) * veil : 0.0;
     g.uniform1f(u.uMinLum, minLum);
     g.uniform1f(u.uMaxLum, maxLum);
     g.uniform1f(u.uFront, st.front ? 1.0 : 0.0);
