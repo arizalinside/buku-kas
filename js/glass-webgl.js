@@ -289,20 +289,20 @@
     // lalu ratakan dengan 8 sampel kecil di sekelilingnya. Hasilnya halus
     // tanpa bayangan ganda seperti blur beberapa titik biasa.
     'vec3 sampleBlur(vec2 uv, float radius, float lod) {',
-    // Kaca selalu mengambil foto aslinya, tanpa pelapis latar: pelapis gelap
-    // hanya untuk latar di belakang kaca, bukan untuk elemen kacanya.
-    '  if (radius < 0.35) return sampleBgLod(uv, 0.0);',
+    // Kaca mengambil pemandangan yang sama dengan latar (termasuk pelapis
+    // gelap bila dicentang), jadi latar dan semua kaca ikut gelap seragam.
+    '  if (radius < 0.35) return sampleScene(uv);',
     '  vec2 px = 1.0 / uRes;',
     '  float r = radius * 0.65;',
-    '  vec3 sum = sampleBgLod(uv, lod) * 2.0;',
-    '  sum += sampleBgLod(uv + vec2( 1.0,  0.0) * r * px, lod);',
-    '  sum += sampleBgLod(uv + vec2(-1.0,  0.0) * r * px, lod);',
-    '  sum += sampleBgLod(uv + vec2( 0.0,  1.0) * r * px, lod);',
-    '  sum += sampleBgLod(uv + vec2( 0.0, -1.0) * r * px, lod);',
-    '  sum += sampleBgLod(uv + vec2( 0.7,  0.7) * r * px, lod);',
-    '  sum += sampleBgLod(uv + vec2(-0.7,  0.7) * r * px, lod);',
-    '  sum += sampleBgLod(uv + vec2( 0.7, -0.7) * r * px, lod);',
-    '  sum += sampleBgLod(uv + vec2(-0.7, -0.7) * r * px, lod);',
+    '  vec3 sum = sampleSceneLod(uv, lod) * 2.0;',
+    '  sum += sampleSceneLod(uv + vec2( 1.0,  0.0) * r * px, lod);',
+    '  sum += sampleSceneLod(uv + vec2(-1.0,  0.0) * r * px, lod);',
+    '  sum += sampleSceneLod(uv + vec2( 0.0,  1.0) * r * px, lod);',
+    '  sum += sampleSceneLod(uv + vec2( 0.0, -1.0) * r * px, lod);',
+    '  sum += sampleSceneLod(uv + vec2( 0.7,  0.7) * r * px, lod);',
+    '  sum += sampleSceneLod(uv + vec2(-0.7,  0.7) * r * px, lod);',
+    '  sum += sampleSceneLod(uv + vec2( 0.7, -0.7) * r * px, lod);',
+    '  sum += sampleSceneLod(uv + vec2(-0.7, -0.7) * r * px, lod);',
     '  return sum / 10.0;',
     '}',
 
