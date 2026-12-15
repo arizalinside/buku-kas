@@ -57,7 +57,8 @@
     specular: 0.55,
     tint: 0.08,
     transparency: 0,
-    shadow: 0.5
+    shadow: 0.5,
+    dim: false
   };
   var LOOK = {};
   // v2: kunci penyimpanan nilai kontrol; nilai lama v1 diabaikan supaya
@@ -193,6 +194,7 @@
           LOOK[sp.key] = v;
         }
       });
+      if (typeof saved.dim === 'boolean') LOOK.dim = saved.dim;
     } catch (e) {
       /* penyimpanan diblokir: pakai default */
     }
@@ -341,7 +343,7 @@
     // Tema gelap: kaca asap gelap di atas foto yang diredupkan, supaya teks
     // putih tetap terbaca tanpa menghilangkan refraksi fotonya.
     '      if (uDark > 0.5) {',
-    '        c = mix(c, vec3(0.055, 0.06, 0.075), 0.62);',
+    '        c = mix(c, vec3(0.045, 0.05, 0.065), 0.72);',
     '      }',
     // Sorot cahaya di tepi kaca menuju arah kiri-atas.
     '      vec2 lightDir = normalize(vec2(0.5, -0.7));',
@@ -749,6 +751,12 @@
   }
 
   // Panel ditempatkan tepat di bawah tombol kontrol, tepi kanannya sejajar.
+  function applyDim() {
+    document.body.classList.toggle('dim-bg', !!LOOK.dim);
+    scrim = parseRGBA(getComputedStyle(document.body, '::after').backgroundColor);
+    dirty = true;
+  }
+
   function positionPanel() {
     if (!panelEl || !toggleBtn) return;
     var r = toggleBtn.getBoundingClientRect();
@@ -845,6 +853,10 @@
     });
     html +=
       '<div class="glass-group-title">Latar</div>' +
+      '<label class="glass-check">' +
+      '<input type="checkbox" id="glass-dim" />' +
+      '<span>Pelapis gelap di latar</span>' +
+      '</label>' +
       '<div class="glass-bg-grid" id="glass-bg-grid">' +
       BACKGROUNDS.map(function (b) {
         return '<button type="button" class="glass-bg-thumb" data-bg="' + b.url +
@@ -914,15 +926,25 @@
     markActiveThumb(currentBg);
     if (/^https?:/i.test(currentBg)) bgUrlEl.value = currentBg;
 
+    var dimEl = document.getElementById('glass-dim');
+    dimEl.checked = !!LOOK.dim;
+    dimEl.addEventListener('change', function () {
+      LOOK.dim = dimEl.checked;
+      applyDim();
+      saveLook();
+    });
+    applyDim();
+
     toggleBtn.addEventListener('click', function () { togglePanel(); });
     document.getElementById('glass-panel-close').addEventListener('click', function () { togglePanel(false); });
     document.getElementById('glass-reset').addEventListener('click', function () {
       var d = cloneDefaults();
       Object.keys(d).forEach(function (k) { LOOK[k] = d[k]; });
+      if (dimEl) dimEl.checked = !!LOOK.dim;
       saveLook();
       syncSliders();
       syncCssFromLook();
-      dirty = true;
+      applyDim();
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && panelEl && !panelEl.classList.contains('hidden')) togglePanel(false);

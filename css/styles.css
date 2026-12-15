@@ -164,7 +164,7 @@
 
   /* Ambang gelap: scrim gelap di atas foto. Foto terang pun tetap gelap
      di balik kaca, jadi teks terang tetap terbaca: terendah 4.72:1. */
-  --wallpaper-scrim: rgba(8, 10, 14, 0.40);
+  --wallpaper-scrim: rgba(8, 10, 14, 0);
   --ambient-a: #123a80;
   --ambient-b: #0d5540;
   --ambient-c: #4a2160;
@@ -315,6 +315,12 @@ body::after {
   z-index: -2;
   pointer-events: none;
   background-color: var(--wallpaper-scrim);
+}
+
+/* Pelapis gelap di latar hanya ada di tema gelap dan aktif lewat centang
+   di panel kontrol. */
+:root[data-theme='dark'] body.dim-bg::after {
+  background-color: rgba(8, 10, 14, 0.4);
 }
 
 /* Kanvas WebGL untuk kaca yang benar-benar membiaskan wallpaper. Berada di
@@ -539,6 +545,29 @@ body .topbar.is-scrolled .glass-toggle {
   margin-top: 10px;
   padding-top: 10px;
   border-top: 0.5px solid var(--rule);
+}
+
+.glass-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0 8px;
+  font-size: 0.8125rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+/* Centang pelapis gelap hanya relevan di tema gelap. */
+:root:not([data-theme='dark']) .glass-check {
+  display: none;
+}
+
+.glass-check input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--leaf);
+  cursor: pointer;
 }
 
 .glass-bg-grid {
