@@ -26,9 +26,33 @@
     return 'Buku Hutang';
   }
 
+  function routeIndex(id) {
+    for (var i = 0; i < ROUTES.length; i++) if (ROUTES[i].id === id) return i;
+    return 0;
+  }
+
   function routeFromHash() {
     var h = String(location.hash || '').replace(/^#\/?/, '');
     return isRoute(h) ? h : '';
+  }
+
+  // Pil kaca di tab bar meluncur ke tab yang aktif.
+  function positionTabIndicator(animate) {
+    var tabbar = document.getElementById('tabbar');
+    if (!tabbar) return;
+    var ind = tabbar.querySelector('.tab-indicator');
+    var active = tabbar.querySelector('.tab-item.active');
+    if (!ind || !active) return;
+
+    if (!animate) ind.classList.add('no-anim');
+    ind.style.width = active.offsetWidth + 'px';
+    ind.style.transform = 'translateX(' + active.offsetLeft + 'px)';
+    if (!animate) {
+      void ind.offsetWidth;
+      requestAnimationFrame(function () {
+        ind.classList.remove('no-anim');
+      });
+    }
   }
 
   function loadPrefs() {
@@ -65,25 +89,72 @@
 
   App.render = function () {
     var fromHash = routeFromHash();
-    if (fromHash) App.uiState.route = fromHash;
-    else if (!isRoute(App.uiState.route)) App.uiState.route = 'beranda';
+    var nextRoute = fromHash || (isRoute(App.uiState.route) ? App.uiState.route : 'beranda');
+    var prevRoute = App._renderedRoute || null;
+    App.uiState.route = nextRoute;
 
     var view = document.getElementById('view');
 
-    document.querySelectorAll('#nav .nav-item, #tabbar .tab-item').forEach(function (el) {
-      el.classList.toggle('active', el.getAttribute('data-route') === App.uiState.route);
-    });
+    function update() {
+      document.querySelectorAll('#nav .nav-item, #tabbar .tab-item').forEach(function (el) {
+        el.classList.toggle('active', el.getAttribute('data-route') === nextRoute);
+      });
 
-    document.title = routeLabel(App.uiState.route) + ' · Buku Hutang';
-    savePrefs();
+      document.title = routeLabel(nextRoute) + ' · Buku Hutang';
+      savePrefs();
 
-    if (view) {
-      view.innerHTML = '';
-      var renderView = App.views[App.uiState.route];
-      if (typeof renderView === 'function') renderView(view);
+      if (view) {
+        view.innerHTML = '';
+        var renderView = App.views[nextRoute];
+        if (typeof renderView === 'function') renderView(view);
+      }
+
+      ui.renderSyncStatus();
+      App._renderedRoute = nextRoute;
+
+      requestAnimationFrame(function () {
+        positionTabIndicator(!!prevRoute && prevRoute !== nextRoute);
+      });
     }
 
-    ui.renderSyncStatus();
+    var changed = !!(prevRoute && prevRoute !== nextRoute);
+    var direction = routeIndex(nextRoute) >= routeIndex(prevRoute) ? 'forward' : 'back';
+    var motionOff = App.motion && App.motion.reduced ? App.motion.reduced() : false;
+
+    // Pindah halaman: konten lama geser keluar, konten baru geser masuk dari
+    // sisi yang sesuai arah menu, seperti navigasi dorong di iOS.
+    if (changed && !motionOff && typeof document.startViewTransition === 'function') {
+      document.documentElement.setAttribute('data-nav', direction);
+      var vt = null;
+      try {
+        vt = document.startViewTransition(update);
+      } catch (e) {
+        vt = null;
+      }
+      if (vt && vt.finished) {
+        vt.finished
+          .catch(function () {})
+          .then(function () {
+            document.documentElement.removeAttribute('data-nav');
+          });
+        return;
+      }
+      document.documentElement.removeAttribute('data-nav');
+    }
+
+    update();
+
+    // Cadangan untuk browser yang belum mendukung View Transitions.
+    if (changed && !motionOff && view && typeof view.animate === 'function') {
+      var offset = direction === 'forward' ? 46 : -46;
+      view.animate(
+        [
+          { opacity: 0, transform: 'translateX(' + offset + 'px)' },
+          { opacity: 1, transform: 'translateX(0)' }
+        ],
+        { duration: 420, easing: 'cubic-bezier(0.34, 1.2, 0.64, 1)' }
+      );
+    }
   };
 
   function navHTML(cls, withLabels) {
@@ -184,7 +255,10 @@
     var nav = document.getElementById('nav');
     var tabbar = document.getElementById('tabbar');
     if (nav) nav.innerHTML = navHTML('nav-item', true);
-    if (tabbar) tabbar.innerHTML = navHTML('tab-item', false);
+    if (tabbar) {
+      tabbar.innerHTML =
+        navHTML('tab-item', false) + '<span class="tab-indicator" aria-hidden="true"></span>';
+    }
 
     document.addEventListener('click', function (e) {
       var routeEl = e.target.closest('[data-route]');
@@ -234,6 +308,10 @@
       if (appRoot && appRoot.classList.contains('hidden')) return;
       App.render();
       window.scrollTo(0, 0);
+    });
+
+    window.addEventListener('resize', function () {
+      positionTabIndicator(false);
     });
 
     if (!App.cloud.configured) {

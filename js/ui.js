@@ -217,6 +217,39 @@
     );
   };
 
+  /* ---------- segmented control dengan pil geser ---------- */
+
+  // Menambahkan pil kaca di belakang segmen aktif. Kembaliannya fungsi
+  // move(true/false) untuk menggeser pil saat pilihan berubah.
+  ui.initSegmented = function (container) {
+    if (!container) return null;
+
+    var indicator = document.createElement('span');
+    indicator.className = 'seg-indicator';
+    indicator.setAttribute('aria-hidden', 'true');
+    container.insertBefore(indicator, container.firstChild);
+
+    function move(animate) {
+      var active = container.querySelector('.seg.active');
+      if (!active) return;
+      if (!animate) indicator.classList.add('no-anim');
+      indicator.style.width = active.offsetWidth + 'px';
+      indicator.style.transform = 'translateX(' + active.offsetLeft + 'px)';
+      if (!animate) {
+        void indicator.offsetWidth;
+        requestAnimationFrame(function () {
+          indicator.classList.remove('no-anim');
+        });
+      }
+    }
+
+    move(false);
+    window.addEventListener('resize', function () {
+      move(false);
+    });
+    return move;
+  };
+
   /* ---------- modal ---------- */
 
   ui.modal = function (opts) {

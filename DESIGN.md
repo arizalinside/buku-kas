@@ -35,22 +35,22 @@ Semua pasangan teks diukur ≥ 4.5:1 di kedua tema (terendah 4.85:1, muted di at
 
 ## Kaca (glass) dan catatan override R-10
 
-Pemilik desain meminta arah Apple Liquid Glass. R-10 antislop membatasi glassmorphism ke 1-2 elemen; permintaan pemilik ini dicatat sebagai override R-10 pada elemen chrome berikut:
+Pemilik desain meminta arah Apple Liquid Glass penuh: kaca transparan yang terlihat, bukan sekadar chrome. R-10 antislop membatasi glassmorphism ke 1-2 elemen; permintaan pemilik ini dicatat sebagai override R-10 untuk permukaan berikut:
 
-- `.sidebar`, `.topbar` (chrome navigasi desktop)
-- `.tabbar` (tab bar mengambang mobile)
-- `.modal` (sheet/dialog)
-- `.fab` (tindakan utama, kaca bertint)
-- `.chart-tip` (gelembung informasi sementara)
+- Chrome navigasi: `.sidebar` (panel kaca mengambang bersudut membulat), `.topbar`, `.tabbar` (kapsul kaca dengan pil aktif yang meluncur), `.fab`.
+- Lapisan konten: `.card`, `.today`, `.auth-box`, `.modal`/sheet, tombol, chip, segmented control, input, tooltip grafik.
 
-Kartu, daftar, form, tabel, dan seluruh lapisan konten tetap solid. Ini sejalan dengan HIG Apple: Liquid Glass bukan bahan untuk lapisan konten.
+Kaca hanya terlihat bila ada warna di belakangnya, jadi `body::before` memasang gradasi cahaya lembut ala wallpaper iOS (biru, mint, krem, lilac; versi gelap biru tua, hijau, ungu). Gradasi ini yang diburamkan `backdrop-filter` di setiap panel. Kontras teks sudah diukur ulang di atas permukaan kaca: muted `#636366` di terang dan `#98989d` di gelap tetap ≥ 4.5:1.
 
 ## Gerak (MOTION 2)
 
+- Pindah halaman: konten lama geser keluar, konten baru geser masuk dari sisi arah menu (View Transitions API, cadangan Web Animations), memakai pegas `cubic-bezier(0.34, 1.2, 0.64, 1)` 0.42-0.46s. Chrome (sidebar, topbar, tab bar, FAB) diam. Alasan: memberi arah dan posisi seperti navigasi dorong iOS.
+- Tab bar mobile: pil kaca aktif meluncur di belakang tab yang dipilih (diukur di JS, bukan ganti warna mendadak). Alasan: kaca yang bergerak terasa seperti materi, bukan tombol statis.
+- Segmented control: pil kaca aktif meluncur ke pilihan baru. Alasan sama.
 - Transisi halaman: fade + naik 10px + skala 0.985, stagger 45ms, `power3.out`. Alasan: kontinuitas saat berpindah halaman tanpa mengganggu.
 - Angka sisa hutang naik (count-up 0.9s), progress bar mengisi dari 0. Alasan: memberi arah perhatian ke angka utama.
 - Grafik: garis digambar 0.7s dan area muncul perlahan. Alasan: menandai bahwa ini data waktu, bukan hiasan.
-- Sheet/modal: backdrop fade 0.25s, modal masuk dengan `cubic-bezier(0.34, 1.2, 0.64, 1)`; mobile naik dari bawah. Alasan: menjelaskan asal lapisan.
+- Sheet/modal: backdrop fade 0.25s + buram, modal masuk dengan pegas; mobile naik dari bawah. Alasan: menjelaskan asal lapisan.
 - Tekan tombol/kartu/chip: skala 0.97-0.98 dengan pegas. Alasan: umpan balik sentuh ala iOS.
 - Indikator sinkronisasi berdenyut dan bilah tipis di atas saat memuat atau mengirim data. Alasan: status loading yang terlihat.
 - Semua gerak berhenti di `prefers-reduced-motion: reduce`.

@@ -12,39 +12,53 @@
   color-scheme: light;
 
   --paper: #f2f2f7;
-  --surface: #ffffff;
-  --surface-sunk: #ebebf0;
+  --surface: rgba(255, 255, 255, 0.56);
+  --surface-sunk: rgba(255, 255, 255, 0.36);
+  --field-bg: rgba(255, 255, 255, 0.46);
+  --field-bg-focus: rgba(255, 255, 255, 0.72);
+
+  /* Latar hidup ala wallpaper iOS: bahan yang diburamkan kaca. */
+  --ambient-a: #bcd8ff;
+  --ambient-b: #c4efdc;
+  --ambient-c: #ffe0cf;
+  --ambient-d: #e2d7ff;
+  --ambient-base: #eef2f9;
 
   --ink: #1c1c1e;
   --ink-soft: #48484a;
   --ink-muted: #636366;
 
   --rule: rgba(60, 60, 67, 0.16);
-  --rule-strong: rgba(60, 60, 67, 0.28);
-  --hairline: rgba(60, 60, 67, 0.12);
-  --hover: rgba(60, 60, 67, 0.06);
+  --rule-strong: rgba(60, 60, 67, 0.26);
+  --hairline: rgba(255, 255, 255, 0.5);
+  --hover: rgba(255, 255, 255, 0.42);
 
   --leaf: #0a7157;
   --leaf-strong: #07543f;
-  --leaf-soft: #e3f4ed;
+  --leaf-soft: rgba(10, 113, 87, 0.14);
+  --leaf-fill: rgba(10, 113, 87, 0.82);
+  --leaf-fill-hover: rgba(7, 84, 63, 0.9);
 
   --money-in: #0a7157;
   --money-out: #c22f22;
-  --money-out-soft: #fceae8;
+  --money-out-soft: rgba(194, 47, 34, 0.12);
   --pay: #0b5fc9;
-  --pay-soft: #e8f0fd;
+  --pay-soft: rgba(11, 95, 201, 0.12);
 
-  --overlay: rgba(0, 0, 0, 0.24);
+  --overlay: rgba(0, 0, 0, 0.18);
   --inverse: #ffffff;
 
-  --glass-bg: rgba(250, 250, 252, 0.72);
-  --glass-strong: rgba(255, 255, 255, 0.9);
-  --glass-border: rgba(255, 255, 255, 0.7);
-  --glass-shadow: 0 8px 30px -12px rgba(0, 0, 0, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --glass-bg: rgba(255, 255, 255, 0.42);
+  --glass-float: rgba(255, 255, 255, 0.34);
+  --glass-strong: rgba(255, 255, 255, 0.58);
+  --glass-border: rgba(255, 255, 255, 0.65);
+  --glass-card-border: rgba(255, 255, 255, 0.6);
+  --tab-pill: rgba(255, 255, 255, 0.62);
+  --glass-shadow: 0 12px 36px -16px rgba(31, 45, 80, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
 
-  --toast-bg: rgba(30, 30, 32, 0.86);
-  --seg-active: #ffffff;
+  --toast-bg: rgba(30, 30, 32, 0.72);
+  --seg-active: rgba(255, 255, 255, 0.72);
 
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text",
     "SF Pro Display", "Helvetica Neue", system-ui, sans-serif;
@@ -52,9 +66,9 @@
   --font-num: var(--font-sans);
   --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
 
-  --r-block: 22px;
-  --r-control: 12px;
-  --r-overlay: 28px;
+  --r-block: 28px;
+  --r-control: 14px;
+  --r-overlay: 30px;
   --r-round: 999px;
 
   --s-1: 4px;
@@ -69,11 +83,12 @@
   --sidebar-w: 232px;
   --measure: 960px;
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.03),
-    0 8px 24px -16px rgba(0, 0, 0, 0.12);
-  --shadow-overlay: 0 24px 60px -20px rgba(0, 0, 0, 0.35),
-    0 0 0 0.5px rgba(0, 0, 0, 0.06);
-  --shadow-fab: 0 12px 28px -10px rgba(10, 113, 87, 0.5);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 18px 40px -26px rgba(31, 45, 80, 0.35), 0 2px 6px rgba(31, 45, 80, 0.05);
+  --shadow-overlay: 0 28px 70px -24px rgba(20, 30, 60, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --shadow-fab: 0 14px 30px -10px rgba(10, 113, 87, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
 
   --focus: 0 0 0 4px rgba(10, 113, 87, 0.26);
   --spring: cubic-bezier(0.34, 1.2, 0.64, 1);
@@ -85,44 +100,59 @@
   color-scheme: dark;
 
   --paper: #000000;
-  --surface: #1c1c1e;
-  --surface-sunk: #2c2c2e;
+  --surface: rgba(32, 32, 36, 0.56);
+  --surface-sunk: rgba(255, 255, 255, 0.07);
+  --field-bg: rgba(255, 255, 255, 0.07);
+  --field-bg-focus: rgba(255, 255, 255, 0.12);
+
+  --ambient-a: #0b2a4a;
+  --ambient-b: #0c3a2c;
+  --ambient-c: #2e1b3d;
+  --ambient-d: #10344d;
+  --ambient-base: #05070b;
 
   --ink: #f5f5f7;
   --ink-soft: #c7c7cc;
   --ink-muted: #98989d;
 
   --rule: rgba(255, 255, 255, 0.14);
-  --rule-strong: rgba(255, 255, 255, 0.26);
+  --rule-strong: rgba(255, 255, 255, 0.24);
   --hairline: rgba(255, 255, 255, 0.1);
-  --hover: rgba(255, 255, 255, 0.07);
+  --hover: rgba(255, 255, 255, 0.09);
 
   --leaf: #4cd98a;
   --leaf-strong: #8be8b0;
-  --leaf-soft: #123322;
+  --leaf-soft: rgba(76, 217, 138, 0.16);
+  --leaf-fill: rgba(76, 217, 138, 0.82);
+  --leaf-fill-hover: rgba(139, 232, 176, 0.9);
 
   --money-in: #4cd98a;
   --money-out: #ff7a6b;
-  --money-out-soft: #3a1c18;
+  --money-out-soft: rgba(255, 122, 107, 0.14);
   --pay: #6aa9ff;
-  --pay-soft: #17263c;
+  --pay-soft: rgba(106, 169, 255, 0.16);
 
-  --overlay: rgba(0, 0, 0, 0.6);
+  --overlay: rgba(0, 0, 0, 0.45);
   --inverse: #062015;
 
-  --glass-bg: rgba(28, 28, 30, 0.66);
-  --glass-strong: rgba(38, 38, 41, 0.9);
-  --glass-border: rgba(255, 255, 255, 0.12);
-  --glass-shadow: 0 8px 30px -12px rgba(0, 0, 0, 0.8),
+  --glass-bg: rgba(20, 20, 24, 0.46);
+  --glass-float: rgba(30, 30, 34, 0.42);
+  --glass-strong: rgba(34, 34, 38, 0.58);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-card-border: rgba(255, 255, 255, 0.12);
+  --tab-pill: rgba(255, 255, 255, 0.14);
+  --glass-shadow: 0 14px 40px -16px rgba(0, 0, 0, 0.8),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
 
-  --toast-bg: rgba(58, 58, 60, 0.9);
-  --seg-active: #48484a;
+  --toast-bg: rgba(46, 46, 50, 0.72);
+  --seg-active: rgba(255, 255, 255, 0.16);
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-overlay: 0 24px 60px -20px rgba(0, 0, 0, 0.9),
-    0 0 0 0.5px rgba(255, 255, 255, 0.08);
-  --shadow-fab: 0 12px 28px -10px rgba(76, 217, 138, 0.3);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 18px 40px -22px rgba(0, 0, 0, 0.8);
+  --shadow-overlay: 0 28px 70px -24px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --shadow-fab: 0 14px 30px -10px rgba(76, 217, 138, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
 
   --focus: 0 0 0 4px rgba(76, 217, 138, 0.34);
 }
@@ -143,7 +173,7 @@ body {
 
 body {
   font-family: var(--font-sans);
-  background: var(--paper);
+  background: var(--ambient-base);
   color: var(--ink);
   font-size: 15px;
   line-height: 1.47;
@@ -151,6 +181,24 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   -webkit-tap-highlight-color: transparent;
+  min-height: 100vh;
+}
+
+/* Lapisan cahaya lembut di belakang seluruh aplikasi. Warna inilah yang
+   diburamkan dan disaring oleh kaca di semua panel. Posisinya tetap saat
+   halaman digulir, seperti wallpaper di belakang jendela kaca. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(58% 52% at 10% 6%, var(--ambient-a), transparent 72%),
+    radial-gradient(50% 46% at 90% 10%, var(--ambient-b), transparent 72%),
+    radial-gradient(56% 54% at 82% 88%, var(--ambient-c), transparent 74%),
+    radial-gradient(48% 48% at 14% 84%, var(--ambient-d), transparent 72%),
+    var(--ambient-base);
 }
 
 h1,
@@ -269,17 +317,20 @@ body.is-syncing::before {
 .sidebar {
   width: var(--sidebar-w);
   flex: 0 0 var(--sidebar-w);
+  margin: var(--s-3) 0 var(--s-3) var(--s-3);
+  height: calc(100vh - 24px);
   background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
-  border-right: 0.5px solid var(--hairline);
+  -webkit-backdrop-filter: blur(36px) saturate(190%);
+  backdrop-filter: blur(36px) saturate(190%);
+  border: 0.5px solid var(--glass-border);
+  border-radius: 26px;
+  box-shadow: var(--glass-shadow);
   padding: var(--s-5) var(--s-3) var(--s-4);
   display: flex;
   flex-direction: column;
   gap: var(--s-6);
   position: sticky;
-  top: 0;
-  height: 100vh;
+  top: var(--s-3);
 }
 
 .brand {
@@ -338,6 +389,7 @@ body.is-syncing::before {
   color: var(--leaf-strong);
   font-weight: 600;
   background: var(--leaf-soft);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
 .nav-icon {
@@ -374,10 +426,10 @@ body.is-syncing::before {
   gap: var(--s-4);
   padding: var(--s-3) var(--s-6);
   background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
-  border-bottom: 0.5px solid var(--hairline);
-  box-shadow: inset 0 1px 0 var(--glass-border);
+  -webkit-backdrop-filter: blur(36px) saturate(190%);
+  backdrop-filter: blur(36px) saturate(190%);
+  border-bottom: 0.5px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
 }
 
 .topbar-left {
@@ -455,20 +507,23 @@ body.is-syncing::before {
   justify-content: center;
   gap: var(--s-2);
   border-radius: var(--r-round);
-  border: 1px solid var(--rule-strong);
+  border: 0.5px solid var(--glass-card-border);
   padding: 9px 16px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   background: var(--surface);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
   color: var(--ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
   transition: background-color 0.2s linear, border-color 0.2s linear,
     color 0.2s linear, transform 0.25s var(--spring), opacity 0.2s linear;
   white-space: nowrap;
 }
 
 .btn:hover {
-  background: var(--surface-sunk);
+  background: var(--hover);
 }
 
 .btn:active {
@@ -486,20 +541,21 @@ body.is-syncing::before {
 }
 
 .btn-primary {
-  background: var(--leaf);
-  border-color: transparent;
+  background: var(--leaf-fill);
+  border-color: rgba(255, 255, 255, 0.35);
   color: var(--inverse);
-  box-shadow: 0 6px 16px -8px rgba(10, 113, 87, 0.5);
+  box-shadow: 0 8px 20px -10px rgba(10, 113, 87, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 .btn-primary:hover {
-  background: var(--leaf-strong);
+  background: var(--leaf-fill-hover);
   color: var(--inverse);
 }
 
 .btn-ghost {
-  background: transparent;
-  border-color: var(--rule);
+  background: var(--surface-sunk);
+  border-color: var(--glass-card-border);
   color: var(--ink-soft);
 }
 
@@ -509,15 +565,15 @@ body.is-syncing::before {
 }
 
 .btn-danger {
-  background: var(--money-out);
-  border-color: transparent;
+  background: rgba(194, 47, 34, 0.82);
+  border-color: rgba(255, 255, 255, 0.3);
   color: var(--inverse);
 }
 
 .btn-danger:hover {
-  background: var(--money-out);
+  background: rgba(194, 47, 34, 0.92);
   color: var(--inverse);
-  opacity: 0.88;
+  opacity: 1;
 }
 
 .btn-sm {
@@ -585,13 +641,15 @@ body.is-syncing::before {
   height: 58px;
   border: 0.5px solid var(--glass-border);
   border-radius: var(--r-round);
-  background: var(--leaf);
+  background: var(--leaf-fill);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
   color: var(--inverse);
   display: grid;
   place-items: center;
   cursor: pointer;
   z-index: 40;
-  box-shadow: var(--shadow-fab), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: var(--shadow-fab);
   transition: background-color 0.2s linear, transform 0.3s var(--spring),
     opacity 0.2s linear;
 }
@@ -603,7 +661,7 @@ body.is-syncing::before {
 }
 
 .fab:hover {
-  background: var(--leaf-strong);
+  background: var(--leaf-fill-hover);
   transform: scale(1.05);
 }
 
@@ -625,7 +683,9 @@ body.is-syncing::before {
 
 .card {
   background: var(--surface);
-  border: 0.5px solid var(--rule);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+  border: 0.5px solid var(--glass-card-border);
   border-radius: var(--r-block);
   padding: var(--s-5);
   box-shadow: var(--shadow-card);
@@ -1016,13 +1076,15 @@ body.is-syncing::before {
 
 .search input {
   width: 100%;
-  border: 1px solid transparent;
+  border: 0.5px solid var(--glass-card-border);
   border-radius: var(--r-control);
   padding: 10px 12px 10px 36px;
   font: inherit;
   font-size: 14px;
-  background: var(--surface-sunk);
+  background: var(--field-bg);
   color: var(--ink);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
   transition: background-color 0.2s linear, border-color 0.2s linear,
     box-shadow 0.2s linear;
 }
@@ -1036,7 +1098,7 @@ body.is-syncing::before {
 }
 
 .search input:focus-visible {
-  background: var(--surface);
+  background: var(--field-bg-focus);
   border-color: var(--leaf);
   box-shadow: var(--focus);
 }
@@ -1048,18 +1110,20 @@ body.is-syncing::before {
 }
 
 .input {
-  border: 1px solid var(--rule-strong);
+  border: 0.5px solid var(--glass-card-border);
   border-radius: var(--r-control);
   padding: 9px 12px;
   font: inherit;
   font-size: 13.5px;
-  background: var(--surface);
+  background: var(--field-bg);
   color: var(--ink);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
   transition: border-color 0.2s linear, box-shadow 0.2s linear;
 }
 
 .input:hover {
-  border-color: var(--ink-soft);
+  border-color: var(--rule-strong);
 }
 
 .input:focus-visible {
@@ -1075,21 +1139,24 @@ body.is-syncing::before {
 }
 
 .chip {
-  border: 1px solid var(--rule);
-  background: var(--surface);
+  border: 0.5px solid var(--glass-card-border);
+  background: var(--surface-sunk);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
   border-radius: var(--r-round);
   padding: 7px 14px;
   font-size: 13.5px;
   font-weight: 500;
   cursor: pointer;
   color: var(--ink-soft);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
   transition: color 0.2s linear, background-color 0.2s linear,
     border-color 0.2s linear, transform 0.25s var(--spring);
 }
 
 .chip:hover {
   color: var(--ink);
-  background: var(--surface-sunk);
+  background: var(--hover);
 }
 
 .chip:active {
@@ -1101,8 +1168,8 @@ body.is-syncing::before {
 }
 
 .chip.active {
-  background: var(--leaf);
-  border-color: transparent;
+  background: var(--leaf-fill);
+  border-color: rgba(255, 255, 255, 0.35);
   color: var(--inverse);
   font-weight: 600;
 }
@@ -1367,10 +1434,10 @@ body.is-syncing::before {
   min-height: 44px;
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid var(--rule-strong);
+  border: 0.5px solid var(--glass-card-border);
   border-radius: var(--r-control);
   padding: 10px 12px;
-  background: var(--surface);
+  background: var(--field-bg);
   color: var(--ink);
   font-size: 16px;
   line-height: 1.3;
@@ -1429,15 +1496,16 @@ body.is-syncing::before {
 
 .field input,
 .field select {
-  border: 1px solid var(--rule-strong);
+  border: 0.5px solid var(--glass-card-border);
   border-radius: var(--r-control);
   padding: 11px 12px;
   font: inherit;
   font-size: 15px;
-  background: var(--surface);
+  background: var(--field-bg);
   width: 100%;
   color: var(--ink);
-  transition: border-color 0.2s linear, box-shadow 0.2s linear;
+  transition: border-color 0.2s linear, box-shadow 0.2s linear,
+    background-color 0.2s linear;
 }
 
 .field input::placeholder {
@@ -1451,30 +1519,36 @@ body.is-syncing::before {
 
 .field input:focus-visible,
 .field select:focus-visible {
+  background: var(--field-bg-focus);
   border-color: var(--leaf);
   box-shadow: var(--focus);
 }
 
 .segmented {
+  position: relative;
   display: flex;
   gap: 2px;
   padding: 3px;
-  border-radius: 13px;
+  border-radius: 16px;
+  border: 0.5px solid var(--glass-card-border);
   background: var(--surface-sunk);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
 }
 
 .seg {
+  position: relative;
+  z-index: 1;
   flex: 1;
   border: 0;
   background: none;
   padding: 8px 8px;
-  border-radius: 10px;
+  border-radius: 12px;
   font-size: 13.5px;
   font-weight: 600;
   color: var(--ink-soft);
   cursor: pointer;
-  transition: background-color 0.25s linear, color 0.2s linear,
-    transform 0.25s var(--spring), box-shadow 0.2s linear;
+  transition: color 0.2s linear, transform 0.25s var(--spring);
 }
 
 .seg:hover {
@@ -1490,23 +1564,46 @@ body.is-syncing::before {
 }
 
 .seg.active {
-  background: var(--seg-active);
+  background: transparent;
   color: var(--ink);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14), 0 1px 1px rgba(0, 0, 0, 0.06);
+  box-shadow: none;
+}
+
+/* Pil kaca yang meluncur mengikuti segmen aktif. Posisi dan lebarnya
+   diatur oleh ui.initSegmented. */
+.seg-indicator {
+  position: absolute;
+  z-index: 0;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  width: 0;
+  border-radius: 12px;
+  background: var(--seg-active);
+  border: 0.5px solid var(--glass-card-border);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  transition: transform 0.38s var(--spring), width 0.38s var(--spring);
+}
+
+.seg-indicator.no-anim {
+  transition: none;
 }
 
 .amount-input {
   display: flex;
   align-items: center;
   gap: var(--s-2);
-  border: 1px solid var(--rule-strong);
-  border-radius: 14px;
+  border: 0.5px solid var(--glass-card-border);
+  border-radius: 16px;
   padding: var(--s-2) var(--s-3);
-  background: var(--surface);
-  transition: border-color 0.2s linear, box-shadow 0.2s linear;
+  background: var(--field-bg);
+  transition: border-color 0.2s linear, box-shadow 0.2s linear,
+    background-color 0.2s linear;
 }
 
 .amount-input:focus-within {
+  background: var(--field-bg-focus);
   border-color: var(--leaf);
   box-shadow: var(--focus);
 }
@@ -1560,11 +1657,14 @@ body.is-syncing::before {
   gap: var(--s-3);
   width: 100%;
   text-align: left;
-  border: 1px solid var(--rule);
-  background: var(--surface);
-  border-radius: 16px;
+  border: 0.5px solid var(--glass-card-border);
+  background: var(--surface-sunk);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  border-radius: 18px;
   padding: var(--s-4);
   cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
   transition: background-color 0.2s linear, border-color 0.2s linear,
     transform 0.25s var(--spring);
 }
@@ -1628,8 +1728,8 @@ body.is-syncing::before {
   position: fixed;
   inset: 0;
   background: var(--overlay);
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
+  backdrop-filter: blur(8px) saturate(140%);
   display: grid;
   place-items: center;
   padding: var(--s-4);
@@ -1649,8 +1749,8 @@ body.is-syncing::before {
 
 .modal {
   background: var(--glass-strong);
-  -webkit-backdrop-filter: blur(32px) saturate(180%);
-  backdrop-filter: blur(32px) saturate(180%);
+  -webkit-backdrop-filter: blur(44px) saturate(190%);
+  backdrop-filter: blur(44px) saturate(190%);
   border: 0.5px solid var(--glass-border);
   border-radius: var(--r-overlay);
   width: 100%;
@@ -1903,17 +2003,19 @@ code {
   display: grid;
   place-items: center;
   padding: var(--s-5);
-  background: var(--paper);
+  background: transparent;
 }
 
 .auth-box {
   width: 100%;
   max-width: 400px;
   background: var(--surface);
-  border: 0.5px solid var(--rule);
+  -webkit-backdrop-filter: blur(36px) saturate(190%);
+  backdrop-filter: blur(36px) saturate(190%);
+  border: 0.5px solid var(--glass-border);
   border-radius: var(--r-overlay);
   padding: var(--s-6);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--glass-shadow);
 }
 
 .auth-brand {
@@ -1976,12 +2078,12 @@ code {
 }
 
 .big-field input {
-  border: 1px solid transparent;
-  border-radius: 14px;
+  border: 0.5px solid var(--glass-card-border);
+  border-radius: 16px;
   padding: 13px 14px;
   font: inherit;
   font-size: 16px;
-  background: var(--surface-sunk);
+  background: var(--field-bg);
   color: var(--ink);
   width: 100%;
   transition: background-color 0.2s linear, border-color 0.2s linear,
@@ -2008,8 +2110,10 @@ code {
   justify-content: center;
   gap: var(--s-2);
   border-radius: var(--r-round);
-  border: 1px solid var(--rule-strong);
+  border: 0.5px solid var(--glass-card-border);
   background: var(--surface);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
   color: var(--ink);
   padding: 13px 20px;
   font-size: 15px;
@@ -2020,7 +2124,7 @@ code {
 }
 
 .big-btn:hover {
-  background: var(--surface-sunk);
+  background: var(--hover);
 }
 
 .big-btn:active {
@@ -2032,14 +2136,15 @@ code {
 }
 
 .big-btn.primary {
-  background: var(--leaf);
-  border-color: transparent;
+  background: var(--leaf-fill);
+  border-color: rgba(255, 255, 255, 0.35);
   color: var(--inverse);
-  box-shadow: 0 6px 16px -8px rgba(10, 113, 87, 0.5);
+  box-shadow: 0 8px 20px -10px rgba(10, 113, 87, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 .big-btn.primary:hover {
-  background: var(--leaf-strong);
+  background: var(--leaf-fill-hover);
   color: var(--inverse);
 }
 
@@ -2086,9 +2191,9 @@ code {
   left: var(--s-3);
   right: var(--s-3);
   bottom: calc(var(--s-3) + env(safe-area-inset-bottom));
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
+  background: var(--glass-float);
+  -webkit-backdrop-filter: blur(40px) saturate(200%);
+  backdrop-filter: blur(40px) saturate(200%);
   border: 0.5px solid var(--glass-border);
   border-radius: var(--r-round);
   box-shadow: var(--glass-shadow);
@@ -2097,7 +2202,30 @@ code {
   z-index: 30;
 }
 
+/* Pil kaca yang meluncur di belakang tab aktif. Posisi dan lebarnya
+   diatur app.js lewat positionTabIndicator. */
+.tab-indicator {
+  position: absolute;
+  z-index: 0;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: 0;
+  border-radius: var(--r-round);
+  background: var(--tab-pill);
+  border: 0.5px solid var(--glass-border);
+  box-shadow: 0 3px 10px rgba(20, 30, 60, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  transition: transform 0.42s var(--spring), width 0.42s var(--spring);
+}
+
+.tab-indicator.no-anim {
+  transition: none;
+}
+
 .tab-item {
+  position: relative;
+  z-index: 1;
   flex: 1;
   flex-direction: column;
   align-items: center;
@@ -2110,8 +2238,8 @@ code {
   color: var(--ink-muted);
   border: 0;
   border-radius: var(--r-round);
-  transition: color 0.2s linear, background-color 0.25s linear,
-    transform 0.25s var(--spring);
+  background: transparent;
+  transition: color 0.2s linear, transform 0.25s var(--spring);
 }
 
 .tab-item:hover {
@@ -2128,12 +2256,113 @@ code {
 
 .tab-item.active {
   color: var(--leaf-strong);
-  background: var(--leaf-soft);
+  background: transparent;
   font-weight: 600;
 }
 
 .tab-label {
   line-height: 1.2;
+}
+
+/* ---------- perpindahan halaman (geser ala iOS) ---------- */
+
+/* Chrome tetap diam, hanya lapisan konten halaman yang bergeser. */
+.sidebar {
+  view-transition-name: sidebar;
+}
+
+.topbar {
+  view-transition-name: topbar;
+}
+
+.tabbar {
+  view-transition-name: tabbar;
+}
+
+.fab {
+  view-transition-name: fab;
+}
+
+.view {
+  view-transition-name: page;
+  view-transition-class: page;
+}
+
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-old(sidebar),
+::view-transition-new(sidebar),
+::view-transition-old(topbar),
+::view-transition-new(topbar),
+::view-transition-old(tabbar),
+::view-transition-new(tabbar),
+::view-transition-old(fab),
+::view-transition-new(fab) {
+  animation: none;
+}
+
+@keyframes page-out-left {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateX(-44px);
+  }
+}
+
+@keyframes page-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(52px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes page-out-right {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateX(44px);
+  }
+}
+
+@keyframes page-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-52px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+::view-transition-old(page) {
+  animation: page-out-left 0.3s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+::view-transition-new(page) {
+  animation: page-in-right 0.46s var(--spring) both;
+}
+
+html[data-nav='back'] ::view-transition-old(page) {
+  animation-name: page-out-right;
+}
+
+html[data-nav='back'] ::view-transition-new(page) {
+  animation-name: page-in-left;
 }
 
 /* ---------- ringkasan hari ini ---------- */
@@ -2144,7 +2373,9 @@ code {
   gap: var(--s-4);
   padding: var(--s-4) var(--s-5);
   background: var(--surface);
-  border: 0.5px solid var(--rule);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+  border: 0.5px solid var(--glass-card-border);
   border-radius: var(--r-block);
   box-shadow: var(--shadow-card);
   margin-bottom: var(--s-4);
@@ -2217,12 +2448,12 @@ code {
 
   .card {
     padding: var(--s-4);
-    border-radius: 20px;
+    border-radius: 24px;
   }
 
   .today {
     padding: var(--s-4);
-    border-radius: 20px;
+    border-radius: 24px;
   }
 
   .fab {

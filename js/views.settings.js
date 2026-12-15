@@ -322,6 +322,7 @@
 
     var themeSeg = document.getElementById('theme-seg');
     if (themeSeg) {
+      var moveThemeSeg = ui.initSegmented(themeSeg);
       themeSeg.querySelectorAll('.seg').forEach(function (btn) {
         btn.addEventListener('click', function () {
           App.theme.set(btn.getAttribute('data-theme-choice'));
@@ -331,6 +332,7 @@
             b.classList.toggle('active', on);
             b.setAttribute('aria-pressed', on ? 'true' : 'false');
           });
+          if (moveThemeSeg) moveThemeSeg(true);
         });
       });
     }

@@ -16,6 +16,8 @@
     return !!(window.gsap && !reduceMotion());
   };
 
+  motion.reduced = reduceMotion;
+
   // Satu gerakan masuk yang tenang saat halaman berganti: konten naik
   // sedikit dan menguat perlahan, berurutan antarkartu. Tujuannya menjaga
   // kontinuitas saat berpindah halaman, bukan memamerkan animasi.

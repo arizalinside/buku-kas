@@ -381,6 +381,7 @@
 
         var seg = document.getElementById('funding-seg');
         if (seg) {
+          var moveFundingSeg = ui.initSegmented(seg);
           seg.querySelectorAll('.seg').forEach(function (btn) {
             btn.addEventListener('click', function () {
               funding = btn.getAttribute('data-funding');
@@ -388,6 +389,7 @@
                 b.classList.toggle('active', b === btn);
               });
               updateFundingHint();
+              if (moveFundingSeg) moveFundingSeg(true);
             });
           });
         }
