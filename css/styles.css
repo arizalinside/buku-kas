@@ -426,6 +426,18 @@ body.glass-webgl .clock.gl-pane {
   color: var(--ink);
 }
 
+/* Saat header digulir, jam dan tombol kontrol melebur ke dalam blur header
+   tanpa kaca terpisah: latarnya transparan, hanya teks dan ikon. */
+body .topbar.is-scrolled .clock,
+body .topbar.is-scrolled .glass-toggle {
+  background-color: transparent;
+  background-image: none;
+  border-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 .topbar-right {
   display: flex;
   align-items: center;

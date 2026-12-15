@@ -27,7 +27,10 @@
   var BIG_PANES = '.card, .today, .auth-box, .segmented';
   // Kaca chrome (sidebar, jam, kontrol, panel, tab bar) digambar di kanvas
   // depan di atas konten supaya tidak tertutup kartu saat digulir.
+  // Saat header sedang digulir, jam dan tombol kontrol melebur ke blur
+  // header (kacanya dilepas) supaya tidak tampak sebagai kaca terpisah.
   var CHROME_PANES = '.glass-panel, .sidebar, .tabbar, .clock, .glass-toggle';
+  var CHROME_PANES_SCROLLED = '.glass-panel, .sidebar, .tabbar';
   var BACKGROUNDS = [
     { id: 'puncak-bogor', label: 'Puncak Bogor', url: 'assets/glass/bg-puncak-bogor.jpg' },
     { id: 'puncak-pangalengan', label: 'Puncak Pangalengan', url: 'assets/glass/bg-puncak-pangalengan.jpg' },
@@ -349,7 +352,6 @@
     '      c *= mix(1.0, 0.7, innerShadow * 0.3);',
     '      float innerRim = smoothstep(0.0, 2.0, distFromEdge) * (1.0 - smoothstep(2.0, 5.0, distFromEdge));',
     '      c += vec3(innerRim * 0.15 * uSpecular);',
-    '      c = mix(c, vec3(1.0), uTint);',
     // Angkat luminance ke target minimum di tema terang (per piksel, hanya
     // bagian gelap). Bagian terang tidak disentuh sehingga kaca tetap jernih.
     '      if (uMinLum > 0.001) {',
@@ -367,6 +369,9 @@
     '          c = pow(lc, vec3(1.0 / 2.2));',
     '        }',
     '      }',
+    // Tint paling akhir, persis seperti webgl.html repo: selalu menambah
+    // putih di atas hasil kaca, berapa pun tema dan kejernihannya.
+    '      c = mix(c, vec3(1.0), uTint);',
     '      paneAlpha = smoothstep(0.0, 1.5, distFromEdge) * (1.0 - uTransparency);',
     '      col = (uFront > 0.5) ? c : mix(base, c, paneAlpha);',
     '      hit = true;',
@@ -632,7 +637,8 @@
   function collectPanes() {
     // Tombol kecil lebih dulu supaya menang atas kartu induknya.
     var b = collectFrom([SMALL_PANES, BIG_PANES]);
-    var f = front ? collectFrom([CHROME_PANES]) : emptySet();
+    var scrolled = !!document.querySelector('.topbar.is-scrolled');
+    var f = front ? collectFrom([scrolled ? CHROME_PANES_SCROLLED : CHROME_PANES]) : emptySet();
     setMarked(b.chosen.concat(f.chosen));
     return { back: b, front: f };
   }
