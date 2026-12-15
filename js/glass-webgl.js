@@ -212,6 +212,19 @@
   var back = null;
   var front = null;
   var bgAspect = 1.5;
+  var bgImg = null;
+  var bgSeq = 0;
+
+  // Teks adaptif: tiap wadah kaca diberi data-tone light/dark sesuai
+  // perkiraan terang-gelap kaca di belakang teksnya.
+  var TONE_ROOTS = '.card, .today, .auth-box, .sidebar, .tabbar, .glass-panel, .clock, .glass-toggle, .page-head';
+  var TONE_THRESHOLD = 0.177;
+  var sampleCanvas = null;
+  var sampleCtx = null;
+  var sampleKey = '';
+  var sampleData = null;
+  var sampleW = 0;
+  var sampleH = 0;
   var ready = false;
   var running = false;
   var lastSig = '';
@@ -528,6 +541,9 @@
       img.onload = function () {
         try {
           bgAspect = img.naturalWidth / img.naturalHeight || 1.5;
+          bgImg = img;
+          sampleKey = '';
+          sampleData = null;
           if (back) uploadTexture(back, img);
           if (front) uploadTexture(front, img);
           resolve(!!(back && back.texture));
@@ -550,6 +566,7 @@
         return false;
       }
       currentBg = url;
+      bgSeq += 1;
       setCssWallpaper(url);
       markActiveThumb(url);
       dirty = true;
@@ -722,6 +739,125 @@
     if (front) draw(front, data.front);
   }
 
+  function mix3(a, b, t) {
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  }
+
+  function relLum(c) {
+    function lin(v) {
+      return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    }
+    return 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+  }
+
+  // Siapkan gambar latar kecil (cover, sama seperti shader) untuk sampling.
+  function ensureSample(vw, vh) {
+    if (!bgImg) return false;
+    var key = bgSeq + ':' + vw + 'x' + vh;
+    if (key === sampleKey && sampleData) return true;
+    sampleKey = key;
+    sampleW = 96;
+    sampleH = Math.max(8, Math.round(sampleW * vh / vw));
+    if (!sampleCanvas) {
+      sampleCanvas = document.createElement('canvas');
+      sampleCtx = sampleCanvas.getContext('2d', { willReadFrequently: true });
+    }
+    sampleCanvas.width = sampleW;
+    sampleCanvas.height = sampleH;
+    var iw = bgImg.naturalWidth;
+    var ih = bgImg.naturalHeight;
+    var srcAspect = iw / ih;
+    var dstAspect = sampleW / sampleH;
+    var sx = 0;
+    var sy = 0;
+    var sw = iw;
+    var sh = ih;
+    if (srcAspect > dstAspect) {
+      sw = ih * dstAspect;
+      sx = (iw - sw) / 2;
+    } else {
+      sh = iw / dstAspect;
+      sy = (ih - sh) / 2;
+    }
+    try {
+      sampleCtx.drawImage(bgImg, sx, sy, sw, sh, 0, 0, sampleW, sampleH);
+      sampleData = sampleCtx.getImageData(0, 0, sampleW, sampleH).data;
+      return true;
+    } catch (e) {
+      sampleData = null;
+      return false;
+    }
+  }
+
+  function avgColor(x, y, w, h, vw, vh) {
+    var x0 = Math.max(0, x);
+    var y0 = Math.max(0, y);
+    var x1 = Math.min(vw, x + w);
+    var y1 = Math.min(vh, y + h);
+    if (x1 <= x0 || y1 <= y0) return null;
+    var n = 5;
+    var r = 0;
+    var g = 0;
+    var b = 0;
+    var cnt = 0;
+    for (var j = 0; j < n; j++) {
+      for (var i = 0; i < n; i++) {
+        var px = x0 + ((i + 0.5) / n) * (x1 - x0);
+        var py = y0 + ((j + 0.5) / n) * (y1 - y0);
+        var sx = Math.min(sampleW - 1, Math.floor((px / vw) * sampleW));
+        var sy = Math.min(sampleH - 1, Math.floor((py / vh) * sampleH));
+        var k = (sy * sampleW + sx) * 4;
+        r += sampleData[k];
+        g += sampleData[k + 1];
+        b += sampleData[k + 2];
+        cnt++;
+      }
+    }
+    return [r / cnt / 255, g / cnt / 255, b / cnt / 255];
+  }
+
+  function toneFor(sceneRGB) {
+    var darkTheme = (document.documentElement.getAttribute('data-theme') || 'light') === 'dark';
+    var scene = sceneRGB;
+    if (darkTheme && LOOK.dim) scene = mix3(scene, [8 / 255, 10 / 255, 14 / 255], 0.4);
+    var glass = scene;
+    if (darkTheme) glass = mix3(glass, [0.045, 0.05, 0.065], 0.72);
+    glass = mix3(glass, [1, 1, 1], Math.max(0, Math.min(1, LOOK.tint || 0)));
+    var tr = Math.max(0, Math.min(1, LOOK.transparency || 0));
+    if (tr > 0) glass = mix3(glass, scene, tr);
+    return relLum(glass) >= TONE_THRESHOLD ? 'light' : 'dark';
+  }
+
+  function updateTones() {
+    if (!ready || !back) return;
+    var vw = window.innerWidth;
+    var vh = window.innerHeight;
+    if (!ensureSample(vw, vh)) return;
+    var nodes = document.querySelectorAll(TONE_ROOTS);
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      var cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden') {
+        if (el.hasAttribute('data-tone')) el.removeAttribute('data-tone');
+        continue;
+      }
+      var r = el.getBoundingClientRect();
+      if (r.width < 8 || r.height < 8 || r.bottom < 0 || r.top > vh) {
+        if (el.hasAttribute('data-tone')) el.removeAttribute('data-tone');
+        continue;
+      }
+      var avg = avgColor(r.left, r.top, r.width, r.height, vw, vh);
+      if (!avg) continue;
+      var tone = toneFor(avg);
+      if (el.getAttribute('data-tone') !== tone) el.setAttribute('data-tone', tone);
+    }
+  }
+
+  function clearTones() {
+    var nodes = document.querySelectorAll('[data-tone]');
+    for (var i = 0; i < nodes.length; i++) nodes[i].removeAttribute('data-tone');
+  }
+
   function frame() {
     if (!running) return;
     requestAnimationFrame(frame);
@@ -732,11 +868,13 @@
       lastTheme = theme;
       scrim = parseRGBA(getComputedStyle(document.body, '::after').backgroundColor);
       if (panelEl) syncCssFromLook();
+      dirty = true;
     }
 
     var data = collectPanes();
     var rect = back ? back.canvas.getBoundingClientRect() : null;
     var sig = [
+      theme,
       window.innerWidth, window.innerHeight,
       rect ? [rect.left, rect.top, rect.width, rect.height].join(',') : '',
       scrim.join(','),
@@ -747,6 +885,7 @@
     if (!dirty && sig === lastSig) return;
     lastSig = sig;
     dirty = false;
+    updateTones();
     render(data);
   }
 
@@ -962,6 +1101,7 @@
     document.body.classList.remove('glass-webgl');
     ready = false;
     clearCssVars();
+    clearTones();
     togglePanel(false);
     if (toggleBtn) toggleBtn.classList.add('hidden');
   }

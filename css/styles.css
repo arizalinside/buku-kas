@@ -258,6 +258,99 @@
   --focus: 0 0 0 4px rgba(76, 217, 138, 0.34);
 }
 
+/* ---------- teks adaptif: palet terang/gelap per wadah kaca ----------
+   data-tone diisi js/glass-webgl.js (light = latar terang, teks gelap;
+   dark = latar gelap, teks terang) sesuai terang-gelap kaca di belakang. */
+[data-tone='light'] {
+  --ink: #000000;
+  --ink-soft: #26262c;
+  --ink-muted: #141418;
+  --rule: rgba(60, 60, 67, 0.16);
+  --rule-strong: rgba(60, 60, 67, 0.26);
+  --hairline: rgba(255, 255, 255, 0.5);
+  --hover: rgba(120, 120, 128, 0.08);
+  --leaf: #04432f;
+  --leaf-strong: #033d2a;
+  --leaf-soft: rgba(4, 67, 47, 0.16);
+  --leaf-fill: rgba(7, 84, 63, 0.85);
+  --leaf-fill-hover: rgba(5, 63, 47, 0.92);
+  --money-in: #04432f;
+  --money-out: #6d1c0f;
+  --money-out-soft: rgba(109, 28, 15, 0.16);
+  --pay: #063a78;
+  --pay-soft: rgba(6, 58, 120, 0.16);
+  --inverse: #ffffff;
+  --surface: #ffffff;
+  --surface-sunk: #f2f2f7;
+  --field-bg: rgba(120, 120, 128, 0.12);
+  --field-bg-focus: #ffffff;
+  --fill-hover: rgba(120, 120, 128, 0.2);
+  --nested-bg: rgba(255, 255, 255, 0.55);
+  --nested-border: rgba(255, 255, 255, 0.72);
+  --nested-shadow: 0 6px 18px -10px rgba(15, 30, 60, 0.28);
+  --glass-control: rgba(255, 255, 255, 0.62);
+  --glass-control-hover: rgba(255, 255, 255, 0.7);
+  --glass-control-strong: rgba(255, 255, 255, 0.78);
+  --glass-soft: rgba(255, 255, 255, 0.06);
+  --glass-card-border: rgba(255, 255, 255, 0.55);
+  --glass-border: rgba(255, 255, 255, 0.62);
+  --glass-stroke: rgba(255, 255, 255, 0.6);
+  --tab-pill: rgba(255, 255, 255, 0.4);
+  --chip-active-bg: rgba(255, 255, 255, 0.46);
+  --seg-active: rgba(255, 255, 255, 0.52);
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.78), 0 0 3px rgba(255, 255, 255, 0.65);
+}
+
+[data-tone='dark'] {
+  --ink: #ffffff;
+  --ink-soft: #f0f0f4;
+  --ink-muted: #f2f2f6;
+  --rule: rgba(255, 255, 255, 0.14);
+  --rule-strong: rgba(255, 255, 255, 0.24);
+  --hairline: rgba(255, 255, 255, 0.1);
+  --hover: rgba(120, 120, 128, 0.16);
+  --leaf: #6ee39e;
+  --leaf-strong: #9aefba;
+  --leaf-soft: rgba(76, 217, 138, 0.16);
+  --leaf-fill: rgba(76, 217, 138, 0.78);
+  --leaf-fill-hover: rgba(139, 232, 176, 0.85);
+  --money-in: #6ee39e;
+  --money-out: #ff9a8c;
+  --money-out-soft: rgba(255, 122, 107, 0.14);
+  --pay: #8ec0ff;
+  --pay-soft: rgba(106, 169, 255, 0.16);
+  --inverse: #062015;
+  --surface: #1c1c1e;
+  --surface-sunk: #2c2c2e;
+  --field-bg: rgba(120, 120, 128, 0.2);
+  --field-bg-focus: #3a3a3c;
+  --fill-hover: rgba(120, 120, 128, 0.3);
+  --nested-bg: rgba(255, 255, 255, 0.09);
+  --nested-border: rgba(255, 255, 255, 0.18);
+  --nested-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.5);
+  --glass-control: rgba(255, 255, 255, 0.04);
+  --glass-control-hover: rgba(255, 255, 255, 0.07);
+  --glass-control-strong: rgba(255, 255, 255, 0.12);
+  --glass-soft: rgba(255, 255, 255, 0.05);
+  --glass-card-border: rgba(255, 255, 255, 0.2);
+  --glass-border: rgba(255, 255, 255, 0.28);
+  --glass-stroke: rgba(255, 255, 255, 0.32);
+  --tab-pill: rgba(255, 255, 255, 0.16);
+  --chip-active-bg: rgba(255, 255, 255, 0.18);
+  --seg-active: rgba(255, 255, 255, 0.16);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55), 0 0 3px rgba(0, 0, 0, 0.45);
+}
+
+[data-tone] {
+  color: var(--ink);
+}
+
+[data-tone] input,
+[data-tone] textarea,
+[data-tone] select {
+  text-shadow: none;
+}
+
 /* ---------- dasar ---------- */
 
 *,
@@ -403,6 +496,16 @@ body:not(.glass-webgl) .auth-box {
 :root[data-theme='dark'] .page-head h1,
 :root[data-theme='dark'] .page-head .sub {
   text-shadow: 0 1px 16px rgba(0, 0, 0, 0.9), 0 0 4px rgba(0, 0, 0, 0.85);
+}
+
+.page-head[data-tone='dark'] h1,
+.page-head[data-tone='dark'] .sub {
+  text-shadow: 0 1px 16px rgba(0, 0, 0, 0.92), 0 0 4px rgba(0, 0, 0, 0.88);
+}
+
+.page-head[data-tone='light'] h1,
+.page-head[data-tone='light'] .sub {
+  text-shadow: 0 1px 16px rgba(255, 255, 255, 0.95), 0 0 4px rgba(255, 255, 255, 0.9);
 }
 
 :root:not([data-theme='dark']) .clock {
