@@ -89,13 +89,10 @@
     var t = Math.max(0, Math.min(1, LOOK.tint));
     var tr = Math.max(0, Math.min(1, LOOK.transparency || 0));
     var cl = Math.max(0, Math.min(1, LOOK.clarity == null ? 1 : LOOK.clarity));
-    // Kejernihan 100% = isi kaca CSS seperti biasa; makin kecil makin keruh
-    // (isi kaca makin pekat).
-    var clScale = 1 + (1 - cl) * 0.6;
 
     function tinted(rgb, a) {
       var baseAlpha = (1 - t) * a + t;
-      var alpha = Math.min(1, baseAlpha * clScale * (1 - tr));
+      var alpha = baseAlpha * (1 - tr);
       if (alpha < 0.001) return 'rgba(' + rgb.join(',') + ',0)';
       var c = rgb.map(function (ch) {
         return Math.round(((1 - t) * a * ch + t * 255) / baseAlpha);
@@ -132,7 +129,8 @@
     }
     Object.keys(fills).forEach(function (k) { setCssVar(k, fills[k]); });
 
-    setCssVar('--lg-blur', Math.max(0, LOOK.blur) + 'px');
+    // Kejernihan yang turun menambah blur di kaca CSS, bukan isi putih.
+    setCssVar('--lg-blur', (Math.max(0, LOOK.blur) + (1 - cl) * 10) + 'px');
 
     var spec = Math.max(0, LOOK.specular) / 0.55;
     var rimBoost = 0.7 + (LOOK.ior - 1) * 0.12 + LOOK.thickness * 0.001;
@@ -212,13 +210,6 @@
     }
   }
   loadLook();
-  // Luminance minimum kaca di tema terang (linear). Shader mengangkat bagian
-  // yang lebih gelap dari ini ke arah putih supaya teks gelap tetap terbaca,
-  // sementara bagian yang sudah terang (langit, air) dibiarkan jernih.
-  var MIN_LUM_LIGHT = 0.40;
-  // Di tema gelap, teks terang butuh kaca cukup gelap. Shader menurunkan
-  // luminance bagian terang kaca ke maksimum ini (skala di ruang linear).
-  var MAX_LUM_DARK = 0.045;
 
   var back = null;
   var front = null;
@@ -256,8 +247,7 @@
     'uniform float uSpecular;',
     'uniform float uTint;',
     'uniform float uShadow;',
-    'uniform float uMinLum;',
-    'uniform float uMaxLum;',
+    'uniform float uFrost;',
     'uniform float uFront;',
     'uniform float uTransparency;',
 
@@ -344,6 +334,13 @@
     '      grad = normalize(grad + vec2(1e-5));',
     '      vec2 offset = -grad * displacement / uRes;',
     '      vec3 c = sampleBlur(uv0 + offset, uBlur);',
+    // Kejernihan: makin kecil makin buram (frosted), warna tetap seperti
+    // aslinya. Dua radius blur supaya hasilnya halus, bukan bintik.
+    '      if (uFrost > 0.25) {',
+    '        vec3 cA = sampleBlur(uv0 + offset, uFrost * 0.55);',
+    '        vec3 cB = sampleBlur(uv0 + offset, uFrost);',
+    '        c = mix(c, (cA + cB) * 0.5, 0.9);',
+    '      }',
     // Sorot cahaya di tepi kaca menuju arah kiri-atas.
     '      vec2 lightDir = normalize(vec2(0.5, -0.7));',
     '      float rimDot = abs(dot(grad, lightDir));',
@@ -355,25 +352,8 @@
     '      c *= mix(1.0, 0.7, innerShadow * 0.3);',
     '      float innerRim = smoothstep(0.0, 2.0, distFromEdge) * (1.0 - smoothstep(2.0, 5.0, distFromEdge));',
     '      c += vec3(innerRim * 0.15 * uSpecular);',
-    // Angkat luminance ke target minimum di tema terang (per piksel, hanya
-    // bagian gelap). Bagian terang tidak disentuh sehingga kaca tetap jernih.
-    '      if (uMinLum > 0.001) {',
-    '        vec3 lc = pow(max(c, vec3(0.0)), vec3(2.2));',
-    '        float ll = dot(lc, vec3(0.2126, 0.7152, 0.0722));',
-    '        if (ll < uMinLum) {',
-    '          lc = min(lc * (uMinLum / max(ll, 0.0001)), vec3(1.0));',
-    '          c = pow(lc, vec3(1.0 / 2.2));',
-    '        }',
-    '      } else if (uMaxLum > 0.001) {',
-    '        vec3 lc = pow(max(c, vec3(0.0)), vec3(2.2));',
-    '        float ll = dot(lc, vec3(0.2126, 0.7152, 0.0722));',
-    '        if (ll > uMaxLum) {',
-    '          lc = lc * (uMaxLum / max(ll, 0.0001));',
-    '          c = pow(lc, vec3(1.0 / 2.2));',
-    '        }',
-    '      }',
     // Tint paling akhir, persis seperti webgl.html repo: selalu menambah
-    // putih di atas hasil kaca, berapa pun tema dan kejernihannya.
+    // putih di atas hasil kaca.
     '      c = mix(c, vec3(1.0), uTint);',
     '      paneAlpha = smoothstep(0.0, 1.5, distFromEdge) * (1.0 - uTransparency);',
     '      col = (uFront > 0.5) ? c : mix(base, c, paneAlpha);',
@@ -456,7 +436,7 @@
     [
       'uRes', 'uBg', 'uBgAspect', 'uScrim', 'uCount', 'uPanes', 'uRadii',
       'uBezel', 'uThickness', 'uIOR', 'uBlur', 'uSpecular', 'uTint', 'uShadow',
-      'uMinLum', 'uMaxLum', 'uFront', 'uTransparency'
+      'uFrost', 'uFront', 'uTransparency'
     ].forEach(function (name) {
       u[name] = g.getUniformLocation(prog, name);
     });
@@ -699,17 +679,9 @@
     g.uniform1f(u.uShadow, LOOK.shadow);
     g.uniform1f(u.uTransparency, LOOK.transparency || 0);
     var cl = Math.max(0, Math.min(1, LOOK.clarity == null ? 1 : LOOK.clarity));
-    // Kejernihan: 100% = kaca jernih tanpa pengangkatan/penurunan luminance
-    // (persis demo repo), 0% = keruh. Pengangkatan/penurunan itu bagian dari
-    // selubung tint: saat tint 0% tidak ada selubung sama sekali.
-    var veil = Math.min(1, Math.max(0, LOOK.tint || 0) / 0.08);
-    var frost = 1 - cl;
-    var minLum = lastTheme === 'dark' ? 0.0 : MIN_LUM_LIGHT * 2 * frost * veil;
-    var maxLum = lastTheme === 'dark'
-      ? MAX_LUM_DARK * Math.pow(10, (cl - 0.5) * 3.0) * veil
-      : 0.0;
-    g.uniform1f(u.uMinLum, minLum);
-    g.uniform1f(u.uMaxLum, maxLum);
+    // Kejernihan: 100% = kaca jernih bertahan seperti demo repo; makin kecil
+    // makin buram (frosted) lewat blur tambahan, warna tidak diubah.
+    g.uniform1f(u.uFrost, (1 - cl) * 18);
     g.uniform1f(u.uFront, st.front ? 1.0 : 0.0);
 
     g.activeTexture(g.TEXTURE0);
