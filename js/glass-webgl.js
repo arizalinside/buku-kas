@@ -165,7 +165,7 @@
     { group: 'Pembiasan', key: 'thickness', label: 'Ketebalan', min: 10, max: 200, step: 1, fmt: function (v) { return String(Math.round(v)); } },
     { key: 'bezel', label: 'Bezel', min: 2, max: 60, step: 1, fmt: function (v) { return String(Math.round(v)); } },
     { key: 'ior', label: 'IOR', min: 1, max: 3, step: 0.05, fmt: function (v) { return Number(v).toFixed(2); } },
-    { group: 'Tampilan', key: 'blur', label: 'Blur', min: 0, max: 12, step: 0.5, fmt: function (v) { return Number(v).toFixed(1); } },
+    { group: 'Tampilan', key: 'blur', label: 'Blur', min: 0, max: 40, step: 0.5, fmt: function (v) { return Number(v).toFixed(1); } },
     { key: 'specular', label: 'Specular', min: 0, max: 1, step: 0.05, fmt: function (v) { return Number(v).toFixed(2); } },
     { key: 'transparency', label: 'Transparansi', min: 0, max: 100, step: 1, fmt: function (v) { return Math.round(v * 100) + '%'; } },
     { key: 'tint', label: 'Tint', min: 0, max: 40, step: 1, fmt: function (v) { return Math.round(v * 100) + '%'; } },
