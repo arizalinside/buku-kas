@@ -126,69 +126,48 @@
 
     var view = document.getElementById('view');
 
-    function update() {
-      document.querySelectorAll('#nav .nav-item, #tabbar .tab-item').forEach(function (el) {
-        var on = el.getAttribute('data-route') === nextRoute;
-        el.classList.toggle('active', on);
-        if (on) el.setAttribute('aria-current', 'page');
-        else el.removeAttribute('aria-current');
-      });
+    document.querySelectorAll('#nav .nav-item, #tabbar .tab-item').forEach(function (el) {
+      var on = el.getAttribute('data-route') === nextRoute;
+      el.classList.toggle('active', on);
+      if (on) el.setAttribute('aria-current', 'page');
+      else el.removeAttribute('aria-current');
+    });
 
-      document.title = routeLabel(nextRoute) + ' · Buku Hutang';
-      savePrefs();
+    document.title = routeLabel(nextRoute) + ' · Buku Hutang';
+    savePrefs();
 
-      if (view) {
-        view.innerHTML = '';
-        var renderView = App.views[nextRoute];
-        if (typeof renderView === 'function') renderView(view);
-      }
-
-      ui.renderSyncStatus();
-      App._renderedRoute = nextRoute;
-
-      requestAnimationFrame(function () {
-        var move = !!prevRoute && prevRoute !== nextRoute;
-        positionTabIndicator(move);
-        positionNavIndicator(move);
-      });
+    if (view) {
+      view.innerHTML = '';
+      var renderView = App.views[nextRoute];
+      if (typeof renderView === 'function') renderView(view);
     }
+
+    ui.renderSyncStatus();
+    App._renderedRoute = nextRoute;
+
+    // Menu dan pil kacanya bergerak langsung, tidak ikut dibekukan transisi
+    // halaman. Keduanya dihitung setelah konten baru selesai digambar.
+    requestAnimationFrame(function () {
+      var move = !!prevRoute && prevRoute !== nextRoute;
+      positionTabIndicator(move);
+      positionNavIndicator(move);
+    });
 
     var changed = !!(prevRoute && prevRoute !== nextRoute);
     var direction = routeIndex(nextRoute) >= routeIndex(prevRoute) ? 'forward' : 'back';
     var motionOff = App.motion && App.motion.reduced ? App.motion.reduced() : false;
 
-    // Pindah halaman: konten lama geser keluar, konten baru geser masuk dari
-    // sisi yang sesuai arah menu, seperti navigasi dorong di iOS.
-    if (changed && !motionOff && typeof document.startViewTransition === 'function') {
-      document.documentElement.setAttribute('data-nav', direction);
-      var vt = null;
-      try {
-        vt = document.startViewTransition(update);
-      } catch (e) {
-        vt = null;
-      }
-      if (vt && vt.finished) {
-        vt.finished
-          .catch(function () {})
-          .then(function () {
-            document.documentElement.removeAttribute('data-nav');
-          });
-        return;
-      }
-      document.documentElement.removeAttribute('data-nav');
-    }
-
-    update();
-
-    // Cadangan untuk browser yang belum mendukung View Transitions.
+    // Hanya lapisan konten halaman yang bergeser masuk dari arah menu;
+    // sidebar, topbar, dan tab bar tetap hidup sehingga pil kaca meluncur
+    // tanpa jeda.
     if (changed && !motionOff && view && typeof view.animate === 'function') {
-      var offset = direction === 'forward' ? 46 : -46;
+      var offset = direction === 'forward' ? 44 : -44;
       view.animate(
         [
-          { opacity: 0, transform: 'translateX(' + offset + 'px)' },
-          { opacity: 1, transform: 'translateX(0)' }
+          { opacity: 0, transform: 'translateX(' + offset + 'px) scale(0.99)' },
+          { opacity: 1, transform: 'translateX(0) scale(1)' }
         ],
-        { duration: 380, easing: 'cubic-bezier(0.34, 1.24, 0.5, 1)' }
+        { duration: 340, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'backwards' }
       );
     }
   };

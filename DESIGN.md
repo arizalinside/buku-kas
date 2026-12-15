@@ -57,7 +57,7 @@ Semua `font-size` memakai `rem`, jadi ikut pengaturan ukuran teks browser atau s
 
 - Radius konsentris ala Apple (saran skill: 10/14/22): kartu 22px (24px di mobile), kontrol 14px, sheet 30px, kapsul 999px.
 - Bayangan kartu tipis (elevasi 1), bayangan besar hanya untuk lapisan kaca mengambang dan modal.
-- Gerak: pil kaca liquid (tab bar, sidebar, segmented) memanjang lalu menyusut dengan pegas 0.36s, badan mampat-memantul `elastic.out` 0.44s, kilau menyala 0.14s; transisi halaman geser 0.28s keluar / 0.42s masuk dengan pegas; sheet naik 0.36s; modal 0.36s. Semua berhenti di `prefers-reduced-motion: reduce`.
+- Gerak: pil kaca liquid (tab bar, sidebar, segmented) memanjang lalu menyusut dengan pegas 0.36s, badan mampat-memantul `elastic.out` 0.44s, kilau menyala 0.14s; transisi halaman hanya menggeser lapisan konten `#view` 0.34s (`cubic-bezier(0.32, 0.72, 0, 1)`) dengan Web Animations API, chrome tidak dibekukan sehingga pil kaca meluncur tanpa jeda; sheet naik 0.36s; modal 0.36s. Semua berhenti di `prefers-reduced-motion: reduce`.
 - Topbar transparan di puncak halaman, lalu kaca lembut ber-mask pudar saat digulir (scroll edge effect), tanpa garis dan tanpa bayangan.
 
 ## Aksesibilitas
