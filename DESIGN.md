@@ -14,7 +14,8 @@ Arah visual: **Apple Liquid Glass** (iOS 26 / macOS 26 Tahoe), diterapkan pada a
 
 | Keputusan | Alasan satu baris |
 | --- | --- |
-| Kaca hanya di chrome fungsional (topbar, sidebar, tab bar, FAB, modal/sheet, tooltip grafik) | Mengikuti HIG Apple: Liquid Glass memisahkan kontrol dari konten, konten tetap di permukaan standar agar angka mudah dibaca. |
+| Kaca hanya di chrome fungsional (sidebar, topbar, tab bar, FAB, sheet/modal, tooltip grafik) | Mengikuti HIG Apple: Liquid Glass memisahkan kontrol dari konten, konten tetap di permukaan standar agar angka mudah dibaca. |
+| Topbar tanpa garis dan tanpa bayangan, transparan di puncak halaman lalu menjadi kaca lembut saat digulir | Meniru toolbar macOS Tahoe yang menyatu dengan latar; pembatas hanya muncul saat konten lewat di bawahnya. |
 | Kartu konten solid, tanpa glassmorphism | Kartu memuat angka uang; latar tembus pandang di lapisan konten menurunkan keterbacaan dan melanggar HIG. |
 | Tipografi SF (`-apple-system`, SF Pro) di semua peran | Bahasa Apple bergantung pada San Francisco; angka memakai `tabular-nums` agar kolom rupiah tetap sejajar. |
 | Aksen hijau (tint `#0a7157` terang, `#4cd98a` gelap), bukan biru sistem | Menjaga identitas Buku Hutang sekaligus tetap terasa seperti tint sistem iOS. |

@@ -314,6 +314,15 @@
       positionTabIndicator(false);
     });
 
+    // Topbar transparan di puncak halaman, lalu berubah jadi kaca lembut
+    // tanpa garis saat konten mulai lewat di bawahnya.
+    var topbarEl = document.querySelector('.topbar');
+    function syncTopbar() {
+      if (topbarEl) topbarEl.classList.toggle('is-scrolled', (window.scrollY || 0) > 6);
+    }
+    window.addEventListener('scroll', syncTopbar, { passive: true });
+    syncTopbar();
+
     if (!App.cloud.configured) {
       App.auth.show('Penyimpanan akun belum disiapkan. Hubungi pengelola aplikasi.');
       return;
