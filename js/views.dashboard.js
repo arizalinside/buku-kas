@@ -91,10 +91,6 @@
     }
 
     root.innerHTML =
-      '<div class="page-head">' +
-      '<div><h1>Beranda</h1>' +
-      '<p class="sub">Sisa hutang dan belanja toko</p></div>' +
-      '</div>' +
 
       '<section class="card debt-card">' +
       '<div class="card-head"><h2>Hutang ke uang pribadi</h2>' +

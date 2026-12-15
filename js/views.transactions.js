@@ -44,10 +44,6 @@
     var st = state();
 
     root.innerHTML =
-      '<div class="page-head">' +
-      '<div><h1>Catatan</h1>' +
-      '<p class="sub">Semua belanja dan pembayaran hutang</p></div>' +
-      '</div>' +
       '<div class="card">' +
       '<div class="toolbar">' +
       '<div class="search">' +

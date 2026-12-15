@@ -5,10 +5,10 @@
   var ui = App.ui;
 
   var ROUTES = [
-    { id: 'beranda', label: 'Beranda', icon: 'grid' },
-    { id: 'catatan', label: 'Catatan', icon: 'list' },
-    { id: 'rekap', label: 'Rekap', icon: 'chart' },
-    { id: 'pengaturan', label: 'Pengaturan', icon: 'settings' }
+    { id: 'beranda', label: 'Beranda', sub: 'Sisa hutang dan belanja toko', icon: 'grid' },
+    { id: 'catatan', label: 'Catatan', sub: 'Semua belanja dan pembayaran hutang', icon: 'list' },
+    { id: 'rekap', label: 'Rekap', sub: 'Ringkasan belanja dan hutang', icon: 'chart' },
+    { id: 'pengaturan', label: 'Pengaturan', sub: 'Akun, tampilan, dan data', icon: 'settings' }
   ];
 
   var PREF_KEY = 'kasbuku.nav.v1';
@@ -135,6 +135,11 @@
     });
 
     document.title = routeLabel(nextRoute) + ' · Buku Hutang';
+    var routeInfo = ROUTES[routeIndex(nextRoute)] || ROUTES[0];
+    var headTitle = document.getElementById('topbar-title');
+    var headSub = document.getElementById('topbar-sub');
+    if (headTitle) headTitle.textContent = routeInfo.label;
+    if (headSub) headSub.textContent = routeInfo.sub || '';
     savePrefs();
 
     if (view) {
@@ -170,6 +175,17 @@
         ],
         { duration: 340, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'backwards' }
       );
+
+      var heading = document.getElementById('topbar-heading');
+      if (heading && typeof heading.animate === 'function') {
+        heading.animate(
+          [
+            { opacity: 0, transform: 'translateY(5px)' },
+            { opacity: 1, transform: 'none' }
+          ],
+          { duration: 240, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'backwards' }
+        );
+      }
     }
   };
 

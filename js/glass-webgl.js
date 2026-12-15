@@ -217,8 +217,11 @@
 
   // Teks adaptif: tiap wadah kaca diberi data-tone light/dark sesuai
   // perkiraan terang-gelap kaca di belakang teksnya.
-  var TONE_ROOTS = '.card, .today, .auth-box, .sidebar, .tabbar, .glass-panel, .clock, .glass-toggle, .page-head';
+  var TONE_ROOTS = '.card, .today, .auth-box, .sidebar, .tabbar, .glass-panel, .clock, .glass-toggle, .topbar-heading';
   var TONE_THRESHOLD = 0.177;
+  var lastToneKey = '';
+  var tonesDirty = false;
+  var viewObserver = null;
   var sampleCanvas = null;
   var sampleCtx = null;
   var sampleKey = '';
@@ -816,7 +819,7 @@
     return [r / cnt / 255, g / cnt / 255, b / cnt / 255];
   }
 
-  function toneFor(sceneRGB) {
+  function toneLum(sceneRGB) {
     var darkTheme = (document.documentElement.getAttribute('data-theme') || 'light') === 'dark';
     var scene = sceneRGB;
     if (darkTheme && LOOK.dim) scene = mix3(scene, [8 / 255, 10 / 255, 14 / 255], 0.4);
@@ -825,7 +828,7 @@
     glass = mix3(glass, [1, 1, 1], Math.max(0, Math.min(1, LOOK.tint || 0)));
     var tr = Math.max(0, Math.min(1, LOOK.transparency || 0));
     if (tr > 0) glass = mix3(glass, scene, tr);
-    return relLum(glass) >= TONE_THRESHOLD ? 'light' : 'dark';
+    return relLum(glass);
   }
 
   function updateTones() {
@@ -842,20 +845,50 @@
         continue;
       }
       var r = el.getBoundingClientRect();
-      if (r.width < 8 || r.height < 8 || r.bottom < 0 || r.top > vh) {
+      if (r.width < 8 || r.height < 8) {
         if (el.hasAttribute('data-tone')) el.removeAttribute('data-tone');
         continue;
       }
-      var avg = avgColor(r.left, r.top, r.width, r.height, vw, vh);
+      // Posisi sampel dihitung dari posisi elemen di dokumen (bukan posisi
+      // viewport), jadi hasilnya tetap sama saat halaman digulir dan warna
+      // teks tidak berubah-ubah.
+      var fixedChrome = !!(el.closest && el.closest('.topbar, .sidebar, .tabbar, .glass-panel'));
+      var sy = fixedChrome ? r.top : (r.top + (window.scrollY || 0)) % vh;
+      if (sy < 0) sy += vh;
+      var x0 = Math.max(0, Math.min(vw - 8, r.left));
+      var x1 = Math.max(x0 + 8, Math.min(vw, r.left + r.width));
+      var y0 = Math.max(0, Math.min(vh - 8, sy));
+      var y1 = Math.max(y0 + 8, Math.min(vh, sy + Math.min(r.height, vh)));
+      var avg = avgColor(x0, y0, x1 - x0, y1 - y0, vw, vh);
       if (!avg) continue;
-      var tone = toneFor(avg);
-      if (el.getAttribute('data-tone') !== tone) el.setAttribute('data-tone', tone);
+      var lum = toneLum(avg);
+      var prev = el.getAttribute('data-tone');
+      var tone;
+      // Histeresis: hanya berpindah palet kalau jelas melewati ambang.
+      if (prev === 'light' && lum < 0.13) tone = 'dark';
+      else if (prev === 'dark' && lum > 0.24) tone = 'light';
+      else tone = lum >= TONE_THRESHOLD ? 'light' : 'dark';
+      if (prev !== tone) el.setAttribute('data-tone', tone);
     }
   }
 
   function clearTones() {
+    lastToneKey = '';
     var nodes = document.querySelectorAll('[data-tone]');
     for (var i = 0; i < nodes.length; i++) nodes[i].removeAttribute('data-tone');
+  }
+
+  function toneKey() {
+    return [
+      document.documentElement.getAttribute('data-theme') || 'light',
+      bgSeq,
+      LOOK.tint || 0,
+      LOOK.transparency || 0,
+      LOOK.dim ? 1 : 0,
+      window.innerWidth,
+      window.innerHeight,
+      (App.uiState && App.uiState.route) || ''
+    ].join('|');
   }
 
   function frame() {
@@ -885,7 +918,14 @@
     if (!dirty && sig === lastSig) return;
     lastSig = sig;
     dirty = false;
-    updateTones();
+
+    var tk = toneKey();
+    if (tonesDirty || tk !== lastToneKey) {
+      tonesDirty = false;
+      lastToneKey = tk;
+      updateTones();
+    }
+
     render(data);
   }
 
@@ -1102,6 +1142,8 @@
     ready = false;
     clearCssVars();
     clearTones();
+    lastToneKey = '';
+    tonesDirty = false;
     togglePanel(false);
     if (toggleBtn) toggleBtn.classList.add('hidden');
   }
@@ -1114,6 +1156,16 @@
     document.body.classList.add('glass-webgl');
     ready = true;
     dirty = true;
+    tonesDirty = true;
+    if (!viewObserver && window.MutationObserver) {
+      var viewEl = document.getElementById('view');
+      if (viewEl) {
+        viewObserver = new MutationObserver(function () {
+          tonesDirty = true;
+        });
+        viewObserver.observe(viewEl, { childList: true, subtree: true });
+      }
+    }
     if (!running) {
       running = true;
       lastSig = '';

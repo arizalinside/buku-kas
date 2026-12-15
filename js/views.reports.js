@@ -105,9 +105,6 @@
       : ui.empty({ icon: 'chart', title: 'Belum ada catatan di rentang ini', compact: true });
 
     root.innerHTML =
-      '<div class="page-head">' +
-      '<div><h1>Rekap</h1><p class="sub">Ringkasan belanja dan hutang</p></div>' +
-      '</div>' +
 
       '<div class="card">' +
       '<div class="chips" id="rekap-chips">' +

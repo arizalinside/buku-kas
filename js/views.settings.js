@@ -71,8 +71,6 @@
     }
 
     root.innerHTML =
-      '<div class="page-head"><div><h1>Pengaturan</h1>' +
-      '<p class="sub">Akun, tampilan, dan data</p></div></div>' +
       '<div class="settings-grid">' +
       accountHTML +
 

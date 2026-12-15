@@ -486,26 +486,26 @@ body:not(.glass-webgl) .auth-box {
   background-color: rgba(26, 28, 32, 0.84);
 }
 
-/* Judul halaman berada langsung di atas foto; bayangan lembut menjaga
-   keterbacaan tanpa perlu mengeruhkan seluruh halaman. */
-.page-head h1,
-.page-head .sub {
-  text-shadow: 0 1px 16px rgba(255, 255, 255, 0.95), 0 0 4px rgba(255, 255, 255, 0.9);
+/* Judul dan subjudul halaman ada di header, di atas foto; bayangan lembut
+   menjaga keterbacaan tanpa perlu mengeruhkan seluruh halaman. */
+.topbar-title,
+.topbar-sub {
+  text-shadow: 0 1px 14px rgba(255, 255, 255, 0.95), 0 0 3px rgba(255, 255, 255, 0.9);
 }
 
-:root[data-theme='dark'] .page-head h1,
-:root[data-theme='dark'] .page-head .sub {
-  text-shadow: 0 1px 16px rgba(0, 0, 0, 0.9), 0 0 4px rgba(0, 0, 0, 0.85);
+:root[data-theme='dark'] .topbar-title,
+:root[data-theme='dark'] .topbar-sub {
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.9), 0 0 3px rgba(0, 0, 0, 0.85);
 }
 
-.page-head[data-tone='dark'] h1,
-.page-head[data-tone='dark'] .sub {
-  text-shadow: 0 1px 16px rgba(0, 0, 0, 0.92), 0 0 4px rgba(0, 0, 0, 0.88);
+.topbar-heading[data-tone='dark'] .topbar-title,
+.topbar-heading[data-tone='dark'] .topbar-sub {
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.92), 0 0 3px rgba(0, 0, 0, 0.88);
 }
 
-.page-head[data-tone='light'] h1,
-.page-head[data-tone='light'] .sub {
-  text-shadow: 0 1px 16px rgba(255, 255, 255, 0.95), 0 0 4px rgba(255, 255, 255, 0.9);
+.topbar-heading[data-tone='light'] .topbar-title,
+.topbar-heading[data-tone='light'] .topbar-sub {
+  text-shadow: 0 1px 14px rgba(255, 255, 255, 0.95), 0 0 3px rgba(255, 255, 255, 0.9);
 }
 
 :root:not([data-theme='dark']) .clock {
@@ -730,13 +730,6 @@ body .topbar.is-scrolled .glass-toggle {
   min-height: 1em;
 }
 
-.topbar-title {
-  text-shadow: 0 1px 14px rgba(255, 255, 255, 0.95), 0 0 3px rgba(255, 255, 255, 0.9);
-}
-
-:root[data-theme='dark'] .topbar-title {
-  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.9), 0 0 3px rgba(0, 0, 0, 0.85);
-}
 
 @media (max-width: 860px) {
   .glass-panel {
@@ -1056,15 +1049,39 @@ body.is-syncing::before {
   align-items: center;
   gap: var(--s-3);
   min-width: 0;
+  flex: 1;
 }
 
-/* Di desktop judul sudah ada di sidebar, jadi topbar cukup bersih. */
+/* Judul dan subjudul halaman di header, sejajar dengan jam dan kontrol. */
+.topbar-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  max-width: 100%;
+}
+
 .topbar-title {
-  display: none;
+  margin: 0;
   font-family: var(--font-display);
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: -0.015em;
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-sub {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 .clock {
@@ -1110,29 +1127,6 @@ body.is-syncing::before {
 }
 
 /* ---------- kepala halaman ---------- */
-
-.page-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--s-4);
-  margin-bottom: var(--s-5);
-  flex-wrap: wrap;
-}
-
-.page-head h1 {
-  font-family: var(--font-display);
-  font-size: clamp(1.75rem, 3.2vw, 2.125rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.12;
-}
-
-.page-head .sub {
-  color: var(--ink-muted);
-  font-size: 0.875rem;
-  margin-top: 2px;
-}
 
 .sub {
   color: var(--ink-muted);
@@ -3535,8 +3529,11 @@ code {
   }
 
   .topbar-title {
-    display: block;
-    font-size: 0.9375rem;
+    font-size: 1rem;
+  }
+
+  .topbar-sub {
+    font-size: 0.6875rem;
   }
 
   .clock {
@@ -3549,15 +3546,6 @@ code {
 
   .clock-time::before {
     display: none;
-  }
-
-  .page-head {
-    margin-bottom: var(--s-3);
-    gap: var(--s-2);
-  }
-
-  .page-head h1 {
-    font-size: 2.125rem;
   }
 
   .card {
@@ -3861,10 +3849,6 @@ code {
 }
 
 @media (max-width: 520px) {
-  .page-head h1 {
-    font-size: 2.125rem;
-  }
-
   .debt-remaining {
     font-size: 2rem;
   }
