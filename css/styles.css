@@ -21,7 +21,7 @@
   /* Latar: foto pemandangan. Scrim sewarna tema di atasnya menjaga kontras
      teks. Warna ambient hanya cadangan bila foto gagal termuat. */
   --wallpaper: url('../assets/glass/wallpaper.jpg');
-  --wallpaper-scrim: rgba(255, 255, 255, 0.62);
+  --wallpaper-scrim: rgba(255, 255, 255, 0.30);
   --ambient-a: #8ec5ff;
   --ambient-b: #8fe8c8;
   --ambient-c: #ffc09c;
@@ -30,7 +30,7 @@
 
   --ink: #000000;
   --ink-soft: #33333a;
-  --ink-muted: #3a3a40;
+  --ink-muted: #2a2a30;
 
   --rule: rgba(60, 60, 67, 0.16);
   --rule-strong: rgba(60, 60, 67, 0.26);
@@ -58,16 +58,16 @@
      dinaikkan tipis, rim inset asimetris, dan drop-shadow miring. Isi 6%
      diukur di atas piksel foto asli: teks terendah 4.93:1 (terang) dengan
      scrim 0.62, dan 4.52:1 (gelap) dengan scrim 0.72. */
-  --glass-bg: rgba(255, 255, 255, 0.08);
-  --glass-float: rgba(255, 255, 255, 0.07);
-  --glass-strong: rgba(255, 255, 255, 0.18);
+  --glass-bg: rgba(255, 255, 255, 0.5);
+  --glass-float: rgba(255, 255, 255, 0.45);
+  --glass-strong: rgba(255, 255, 255, 0.55);
   --glass-surface: rgba(255, 255, 255, 0.08);
-  --glass-control: rgba(255, 255, 255, 0.07);
-  --glass-control-hover: rgba(255, 255, 255, 0.14);
-  --glass-control-strong: rgba(255, 255, 255, 0.22);
+  --glass-control: rgba(255, 255, 255, 0.46);
+  --glass-control-hover: rgba(255, 255, 255, 0.56);
+  --glass-control-strong: rgba(255, 255, 255, 0.66);
   --glass-soft: rgba(255, 255, 255, 0.06);
-  --glass-sheet-half: rgba(255, 255, 255, 0.10);
-  --glass-sheet-full: rgba(255, 255, 255, 0.52);
+  --glass-sheet-half: rgba(255, 255, 255, 0.45);
+  --glass-sheet-full: rgba(255, 255, 255, 0.72);
 
   /* Sheen: kilau tipis dari atas, bukan lapisan putih merata. */
   --glass-rim: linear-gradient(
@@ -344,6 +344,30 @@ body.glass-webgl .empty {
 body.glass-webgl .card::after,
 body.glass-webgl .today::after {
   display: none;
+}
+
+/* Bila WebGL tidak aktif (cadangan), kartu memakai kaca CSS lebih pekat
+   supaya teks tetap terbaca di atas scrim 0.30 yang lebih bening. */
+body:not(.glass-webgl) .card,
+body:not(.glass-webgl) .today,
+body:not(.glass-webgl) .auth-box {
+  background-color: rgba(255, 255, 255, 0.52);
+}
+
+/* Judul halaman berada langsung di atas foto; bayangan lembut menjaga
+   keterbacaan tanpa perlu mengeruhkan seluruh halaman. */
+.page-head h1,
+.page-head .sub {
+  text-shadow: 0 1px 16px rgba(255, 255, 255, 0.95), 0 0 4px rgba(255, 255, 255, 0.9);
+}
+
+:root[data-theme='dark'] .page-head h1,
+:root[data-theme='dark'] .page-head .sub {
+  text-shadow: 0 1px 16px rgba(0, 0, 0, 0.9), 0 0 4px rgba(0, 0, 0, 0.85);
+}
+
+:root:not([data-theme='dark']) .clock {
+  background-color: rgba(255, 255, 255, 0.6);
 }
 
 h1,

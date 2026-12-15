@@ -27,11 +27,15 @@
     bezel: 34,
     thickness: 30,
     ior: 2.6,
-    blur: 1.3,
+    blur: 0.8,
     specular: 0.6,
-    tint: 0.05,
+    tint: 0.02,
     shadow: 0.5
   };
+  // Luminance minimum kaca di tema terang (linear). Shader mengangkat bagian
+  // yang lebih gelap dari ini ke arah putih supaya teks gelap tetap terbaca,
+  // sementara bagian yang sudah terang (langit, air) dibiarkan jernih.
+  var MIN_LUM_LIGHT = 0.40;
 
   var canvas = null;
   var gl = null;
@@ -73,6 +77,7 @@
     'uniform float uSpecular;',
     'uniform float uTint;',
     'uniform float uShadow;',
+    'uniform float uMinLum;',
 
     'float sdRound(vec2 p, vec2 h, float r) {',
     '  vec2 q = abs(p) - h + r;',
@@ -168,6 +173,16 @@
     '      float innerRim = smoothstep(0.0, 2.0, distFromEdge) * (1.0 - smoothstep(2.0, 5.0, distFromEdge));',
     '      c += vec3(innerRim * 0.15 * uSpecular);',
     '      c = mix(c, vec3(1.0), uTint);',
+    // Angkat luminance ke target minimum di tema terang (per piksel, hanya
+    // bagian gelap). Bagian terang tidak disentuh sehingga kaca tetap jernih.
+    '      if (uMinLum > 0.001) {',
+    '        vec3 lc = pow(max(c, vec3(0.0)), vec3(2.2));',
+    '        float ll = dot(lc, vec3(0.2126, 0.7152, 0.0722));',
+    '        if (ll < uMinLum) {',
+    '          lc = min(lc * (uMinLum / max(ll, 0.0001)), vec3(1.0));',
+    '          c = pow(lc, vec3(1.0 / 2.2));',
+    '        }',
+    '      }',
     '      float alpha = smoothstep(0.0, 1.5, distFromEdge);',
     '      col = mix(base, c, alpha);',
     '      hit = true;',
@@ -230,7 +245,7 @@
 
     [
       'uRes', 'uBg', 'uBgAspect', 'uScrim', 'uCount', 'uPanes', 'uRadii',
-      'uBezel', 'uThickness', 'uIOR', 'uBlur', 'uSpecular', 'uTint', 'uShadow'
+      'uBezel', 'uThickness', 'uIOR', 'uBlur', 'uSpecular', 'uTint', 'uShadow', 'uMinLum'
     ].forEach(function (name) {
       uniforms[name] = gl.getUniformLocation(program, name);
     });
@@ -324,6 +339,7 @@
     gl.uniform1f(uniforms.uSpecular, LOOK.specular);
     gl.uniform1f(uniforms.uTint, LOOK.tint);
     gl.uniform1f(uniforms.uShadow, LOOK.shadow);
+    gl.uniform1f(uniforms.uMinLum, lastTheme === 'dark' ? 0.0 : MIN_LUM_LIGHT);
 
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, texture);
