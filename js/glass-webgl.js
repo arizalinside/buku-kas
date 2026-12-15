@@ -85,8 +85,7 @@
   // topbar, modal, tombol, input): blur, tint, kekuatan rim (specular/IOR/
   // ketebalan/bezel), dan bayangan.
   function isDarkUi() {
-    var darkTheme = (document.documentElement.getAttribute('data-theme') || 'light') === 'dark';
-    return darkTheme || !!LOOK.dim;
+    return (document.documentElement.getAttribute('data-theme') || 'light') === 'dark';
   }
 
   function syncCssFromLook() {
@@ -290,18 +289,20 @@
     // lalu ratakan dengan 8 sampel kecil di sekelilingnya. Hasilnya halus
     // tanpa bayangan ganda seperti blur beberapa titik biasa.
     'vec3 sampleBlur(vec2 uv, float radius, float lod) {',
-    '  if (radius < 0.35) return sampleScene(uv);',
+    // Kaca selalu mengambil foto aslinya, tanpa pelapis latar: pelapis gelap
+    // hanya untuk latar di belakang kaca, bukan untuk elemen kacanya.
+    '  if (radius < 0.35) return sampleBgLod(uv, 0.0);',
     '  vec2 px = 1.0 / uRes;',
     '  float r = radius * 0.65;',
-    '  vec3 sum = sampleSceneLod(uv, lod) * 2.0;',
-    '  sum += sampleSceneLod(uv + vec2( 1.0,  0.0) * r * px, lod);',
-    '  sum += sampleSceneLod(uv + vec2(-1.0,  0.0) * r * px, lod);',
-    '  sum += sampleSceneLod(uv + vec2( 0.0,  1.0) * r * px, lod);',
-    '  sum += sampleSceneLod(uv + vec2( 0.0, -1.0) * r * px, lod);',
-    '  sum += sampleSceneLod(uv + vec2( 0.7,  0.7) * r * px, lod);',
-    '  sum += sampleSceneLod(uv + vec2(-0.7,  0.7) * r * px, lod);',
-    '  sum += sampleSceneLod(uv + vec2( 0.7, -0.7) * r * px, lod);',
-    '  sum += sampleSceneLod(uv + vec2(-0.7, -0.7) * r * px, lod);',
+    '  vec3 sum = sampleBgLod(uv, lod) * 2.0;',
+    '  sum += sampleBgLod(uv + vec2( 1.0,  0.0) * r * px, lod);',
+    '  sum += sampleBgLod(uv + vec2(-1.0,  0.0) * r * px, lod);',
+    '  sum += sampleBgLod(uv + vec2( 0.0,  1.0) * r * px, lod);',
+    '  sum += sampleBgLod(uv + vec2( 0.0, -1.0) * r * px, lod);',
+    '  sum += sampleBgLod(uv + vec2( 0.7,  0.7) * r * px, lod);',
+    '  sum += sampleBgLod(uv + vec2(-0.7,  0.7) * r * px, lod);',
+    '  sum += sampleBgLod(uv + vec2( 0.7, -0.7) * r * px, lod);',
+    '  sum += sampleBgLod(uv + vec2(-0.7, -0.7) * r * px, lod);',
     '  return sum / 10.0;',
     '}',
 
@@ -738,7 +739,6 @@
       lastTheme = theme;
       scrim = parseRGBA(getComputedStyle(document.body, '::after').backgroundColor);
       if (panelEl) syncCssFromLook();
-      if (panelEl) applyDim();
       dirty = true;
     }
 
@@ -761,14 +761,10 @@
 
   // Panel ditempatkan tepat di bawah tombol kontrol, tepi kanannya sejajar.
   function applyDim() {
-    var dim = !!LOOK.dim;
-    document.body.classList.toggle('dim-bg', dim);
-    // Pelapis gelap membuat latar gelap, jadi seluruh teks ikut memakai
-    // palet terang (seragam) meskipun temanya terang.
-    var darkTheme = (document.documentElement.getAttribute('data-theme') || 'light') === 'dark';
-    document.documentElement.setAttribute('data-tone', darkTheme || dim ? 'dark' : 'light');
+    // Pelapis gelap hanya untuk gambar latar di belakang kaca; elemen kaca
+    // dan palet teks tidak ikut berubah.
+    document.body.classList.toggle('dim-bg', !!LOOK.dim);
     scrim = parseRGBA(getComputedStyle(document.body, '::after').backgroundColor);
-    if (panelEl) syncCssFromLook();
     dirty = true;
   }
 
