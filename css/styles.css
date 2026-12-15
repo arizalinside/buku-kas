@@ -508,10 +508,8 @@ body.is-syncing::before {
   gap: 8px;
   padding: 6px 13px;
   border-radius: var(--r-round);
-  border: 0.5px solid var(--glass-card-border);
-  background: var(--field-bg);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  backdrop-filter: blur(18px) saturate(140%);
+  border: 0.5px solid var(--rule);
+  background: var(--surface-sunk);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
   line-height: 1.25;
   text-align: right;
@@ -1591,6 +1589,51 @@ body.is-syncing::before {
   box-shadow: var(--focus);
 }
 
+/* ---------- kaca interaktif (.interactive ala Liquid Glass) ---------- */
+
+/* Saat ditekan, sorot cahaya mengikuti posisi jari atau pointer di atas
+   kaca. Koordinat diisi app.js lewat variabel --px dan --py. */
+.tab-item,
+.nav-item,
+.seg,
+.modal-top,
+.fab {
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.modal-top {
+  position: relative;
+}
+
+.tab-item::after,
+.nav-item::after,
+.seg::after,
+.modal-top::after,
+.fab::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    120px circle at var(--px, 50%) var(--py, 50%),
+    rgba(255, 255, 255, 0.42),
+    rgba(255, 255, 255, 0) 68%
+  );
+  transition: opacity 0.25s ease;
+}
+
+.tab-item.is-pressed::after,
+.nav-item.is-pressed::after,
+.seg.is-pressed::after,
+.modal-top.is-pressed::after,
+.fab.is-pressed::after {
+  opacity: 1;
+}
+
 .segmented {
   position: relative;
   display: flex;
@@ -2288,6 +2331,22 @@ code {
   z-index: 30;
 }
 
+/* Scroll edge effect di atas tab bar: konten memudar dan memburam halus
+   tepat sebelum bertemu kaca. */
+.tabbar::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 26px;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 0%, transparent 100%);
+}
+
 /* Pil kaca yang meluncur di belakang tab aktif. Posisi dan lebarnya
    diatur app.js lewat positionTabIndicator. */
 .tab-indicator {
@@ -2897,6 +2956,18 @@ html[data-nav='back'] ::view-transition-new(page) {
     backdrop-filter: none !important;
   }
 
+  .tabbar::before {
+    display: none;
+  }
+
+  .tab-item::after,
+  .nav-item::after,
+  .seg::after,
+  .modal-top::after,
+  .fab::after {
+    display: none;
+  }
+
   .sidebar {
     background: var(--surface);
   }
@@ -2963,6 +3034,14 @@ html[data-nav='back'] ::view-transition-new(page) {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
+  }
+
+  .tab-item::after,
+  .nav-item::after,
+  .seg::after,
+  .modal-top::after,
+  .fab::after {
+    display: none;
   }
 
   body.is-syncing::before {

@@ -68,6 +68,21 @@ Semua `font-size` memakai `rem`, jadi ikut pengaturan ukuran teks browser atau s
 - `prefers-reduced-transparency`: kaca jatuh ke permukaan opak. `prefers-contrast: more`: teks, garis, dan fokus dipertegas. `prefers-reduced-motion`: semua gerak berhenti.
 - Sheet mobile mengikuti `sheets.md`: grabber di tepi atas, Batal di kiri atas, aksi utama di kanan atas, geser-turun untuk menutup.
 
+## Pemetaan skill `liquid-glass-design` (SwiftUI/UIKit) ke web
+
+| Konsep skill | Implementasi web di sini |
+| --- | --- |
+| `glassEffect(.regular)` | `backdrop-filter: blur(36-44px) saturate(140%)` + isi 58-72% + border highlight tipis pada sidebar, topbar saat digulir, tab bar, sheet, tooltip |
+| `glassEffect(.regular.tint(...))` / `.glassProminent` | Tombol primary, FAB, dan chip/segmented aktif memakai tint hijau atau isian netral; kaca tetap tanpa tint |
+| `.interactive()` | Sorot cahaya radial di dalam kaca (`.is-pressed::after`, variabel `--px/--py`) yang mengikuti jari/pointer pada menu, tab, segmen, tombol sheet, dan FAB; aktif saat ditekan dan lewat keyboard |
+| `GlassEffectContainer` + `spacing` | Satu set token kaca bersama (blur, saturasi, isi, highlight) untuk semua kaca fungsional; pil aktif di dalam tab bar/sidebar menyatu sebagai lapisan sorot, bukan blur kedua |
+| `glassEffectID` + `withAnimation` (morphing) | `ui.animatePill`: pil kaca memanjang lalu menyusut dan memantul saat berpindah menu, tab, dan segmen |
+| Scroll edge effect | Topbar memakai mask pudar saat digulir; tab bar mobile punya pita blur 8px yang memudar 26px di atasnya |
+| Anti-pattern nested glass | Jam di topbar memakai isian standar `surface-sunk`, bukan kaca, karena berada di atas topbar kaca |
+| Tint mode / aksesibilitas kaca | `prefers-reduced-transparency`, `prefers-contrast: more`, dan `prefers-reduced-motion` mematikan blur/sorot/gerak sesuai kebutuhan |
+
+Catatan: skill ini menulis kartu boleh memakai kaca; keputusan pemilik tetap disiplin HIG ketat (kartu konten solid, kaca hanya di lapisan fungsional), jadi ini disengaja.
+
 ## Khusus web Apple
 
 - **Ikon**: set SVG garis 1.8 buatan sendiri (bag, wallet, grid, list, chart, settings, dll), bukan SF Symbols karena web tidak boleh memakai SF Symbols (`web-build.md › Limits`).

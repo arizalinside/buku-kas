@@ -363,6 +363,53 @@
     window.addEventListener('scroll', syncTopbar, { passive: true });
     syncTopbar();
 
+    // Kaca interaktif: sorot cahaya di dalam kaca mengikuti posisi jari
+    // atau pointer selama ditekan, seperti respons sentuh Liquid Glass.
+    var glassPress = '.tab-item, .nav-item, .seg, .modal-top, .fab';
+
+    function placeSheen(el, e) {
+      var rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      var x = ((e.clientX - rect.left) / rect.width) * 100;
+      var y = ((e.clientY - rect.top) / rect.height) * 100;
+      el.style.setProperty('--px', Math.max(0, Math.min(100, x)) + '%');
+      el.style.setProperty('--py', Math.max(0, Math.min(100, y)) + '%');
+    }
+
+    document.addEventListener('pointerdown', function (e) {
+      var el = e.target.closest ? e.target.closest(glassPress) : null;
+      if (!el) return;
+      placeSheen(el, e);
+      el.classList.add('is-pressed');
+    });
+
+    document.addEventListener('pointermove', function (e) {
+      var el = e.target.closest ? e.target.closest('.is-pressed') : null;
+      if (el) placeSheen(el, e);
+    });
+
+    function releaseSheen() {
+      document.querySelectorAll('.is-pressed').forEach(function (el) {
+        el.classList.remove('is-pressed');
+      });
+    }
+    document.addEventListener('pointerup', releaseSheen);
+    document.addEventListener('pointercancel', releaseSheen);
+    window.addEventListener('blur', releaseSheen);
+
+    // Pilihan yang berubah lewat keyboard juga menggerakkan pil kaca.
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var el = e.target.closest ? e.target.closest(glassPress) : null;
+      if (!el) return;
+      el.style.setProperty('--px', '50%');
+      el.style.setProperty('--py', '50%');
+      el.classList.add('is-pressed');
+      setTimeout(function () {
+        el.classList.remove('is-pressed');
+      }, 220);
+    });
+
     if (!App.cloud.configured) {
       App.auth.show('Penyimpanan akun belum disiapkan. Hubungi pengelola aplikasi.');
       return;
