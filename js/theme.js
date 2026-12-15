@@ -44,6 +44,8 @@
   function apply() {
     var dark = isDark();
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    // Palet teks selalu seragam untuk seluruh halaman, mengikuti tema.
+    document.documentElement.setAttribute('data-tone', dark ? 'dark' : 'light');
 
     if (!meta) meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', dark ? DARK_BG : LIGHT_BG);

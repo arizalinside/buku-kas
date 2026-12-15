@@ -261,7 +261,7 @@
 /* ---------- teks adaptif: palet terang/gelap per wadah kaca ----------
    data-tone diisi js/glass-webgl.js (light = latar terang, teks gelap;
    dark = latar gelap, teks terang) sesuai terang-gelap kaca di belakang. */
-[data-tone='light'] {
+:root[data-tone='light'] {
   --ink: #000000;
   --ink-soft: #26262c;
   --ink-muted: #141418;
@@ -298,10 +298,10 @@
   --tab-pill: rgba(255, 255, 255, 0.4);
   --chip-active-bg: rgba(255, 255, 255, 0.46);
   --seg-active: rgba(255, 255, 255, 0.52);
-  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.78), 0 0 3px rgba(255, 255, 255, 0.65);
+  text-shadow: 0 1px 8px rgba(255, 255, 255, 0.6), 0 0 2px rgba(255, 255, 255, 0.5);
 }
 
-[data-tone='dark'] {
+:root[data-tone='dark'] {
   --ink: #ffffff;
   --ink-soft: #f0f0f4;
   --ink-muted: #f2f2f6;
@@ -338,16 +338,12 @@
   --tab-pill: rgba(255, 255, 255, 0.16);
   --chip-active-bg: rgba(255, 255, 255, 0.18);
   --seg-active: rgba(255, 255, 255, 0.16);
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55), 0 0 3px rgba(0, 0, 0, 0.45);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45), 0 0 2px rgba(0, 0, 0, 0.38);
 }
 
-[data-tone] {
-  color: var(--ink);
-}
-
-[data-tone] input,
-[data-tone] textarea,
-[data-tone] select {
+:root[data-tone] input,
+:root[data-tone] textarea,
+:root[data-tone] select {
   text-shadow: none;
 }
 
@@ -498,15 +494,6 @@ body:not(.glass-webgl) .auth-box {
   text-shadow: 0 1px 14px rgba(0, 0, 0, 0.9), 0 0 3px rgba(0, 0, 0, 0.85);
 }
 
-.topbar-heading[data-tone='dark'] .topbar-title,
-.topbar-heading[data-tone='dark'] .topbar-sub {
-  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.92), 0 0 3px rgba(0, 0, 0, 0.88);
-}
-
-.topbar-heading[data-tone='light'] .topbar-title,
-.topbar-heading[data-tone='light'] .topbar-sub {
-  text-shadow: 0 1px 14px rgba(255, 255, 255, 0.95), 0 0 3px rgba(255, 255, 255, 0.9);
-}
 
 :root:not([data-theme='dark']) .clock {
   background-color: var(--glass-bg);
