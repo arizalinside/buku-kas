@@ -53,6 +53,7 @@
     blur: 1.5,
     specular: 0.55,
     tint: 0.08,
+    transparency: 0,
     shadow: 0.5
   };
   var LOOK = {};
@@ -80,12 +81,14 @@
   function syncCssFromLook() {
     var dark = (document.documentElement.getAttribute('data-theme') || 'light') === 'dark';
     var t = Math.max(0, Math.min(1, LOOK.tint));
+    var tr = Math.max(0, Math.min(1, LOOK.transparency || 0));
 
     function tinted(rgb, a) {
-      var alpha = (1 - t) * a + t;
+      var baseAlpha = (1 - t) * a + t;
+      var alpha = baseAlpha * (1 - tr);
       if (alpha < 0.001) return 'rgba(' + rgb.join(',') + ',0)';
       var c = rgb.map(function (ch) {
-        return Math.round(((1 - t) * a * ch + t * 255) / alpha);
+        return Math.round(((1 - t) * a * ch + t * 255) / baseAlpha);
       });
       return 'rgba(' + c.join(',') + ',' + Math.round(alpha * 1000) / 1000 + ')';
     }
@@ -158,7 +161,8 @@
     { key: 'ior', label: 'IOR', min: 1, max: 3, step: 0.05, fmt: function (v) { return Number(v).toFixed(2); } },
     { group: 'Tampilan', key: 'blur', label: 'Blur', min: 0, max: 12, step: 0.5, fmt: function (v) { return Number(v).toFixed(1); } },
     { key: 'specular', label: 'Specular', min: 0, max: 1, step: 0.05, fmt: function (v) { return Number(v).toFixed(2); } },
-    { key: 'tint', label: 'Tint', min: 0, max: 40, step: 1, fmt: function (v) { return Math.round(v * 100) + '%'; } },
+    { key: 'transparency', label: 'Transparansi', min: 0, max: 100, step: 1, fmt: function (v) { return Math.round(v * 100) + '%'; } },
+    { key: 'tint', label: 'Tint', min: 0, max: 100, step: 1, fmt: function (v) { return Math.round(v * 100) + '%'; } },
     { key: 'shadow', label: 'Bayangan', min: 0, max: 1, step: 0.05, fmt: function (v) { return Number(v).toFixed(2); } }
   ];
 
@@ -177,8 +181,8 @@
       SPEC.forEach(function (sp) {
         var v = Number(saved[sp.key]);
         if (!isFinite(v)) return;
-        if (sp.key === 'tint') {
-          if (v >= 0 && v <= 0.4) LOOK.tint = v;
+        if (sp.key === 'tint' || sp.key === 'transparency') {
+          if (v >= 0 && v <= 1) LOOK[sp.key] = v;
         } else if (v >= sp.min && v <= sp.max) {
           LOOK[sp.key] = v;
         }
@@ -243,6 +247,7 @@
     'uniform float uMinLum;',
     'uniform float uMaxLum;',
     'uniform float uFront;',
+    'uniform float uTransparency;',
 
     'float sdRound(vec2 p, vec2 h, float r) {',
     '  vec2 q = abs(p) - h + r;',
@@ -356,7 +361,7 @@
     '          c = pow(lc, vec3(1.0 / 2.2));',
     '        }',
     '      }',
-    '      paneAlpha = smoothstep(0.0, 1.5, distFromEdge);',
+    '      paneAlpha = smoothstep(0.0, 1.5, distFromEdge) * (1.0 - uTransparency);',
     '      col = (uFront > 0.5) ? c : mix(base, c, paneAlpha);',
     '      hit = true;',
     '      break;',
@@ -373,12 +378,12 @@
     '    if (hit) {',
     '      gl_FragColor = vec4(col * paneAlpha, paneAlpha);',
     '    } else {',
-    '      gl_FragColor = vec4(0.0, 0.0, 0.0, shadow * uShadow * 0.45);',
+    '      gl_FragColor = vec4(0.0, 0.0, 0.0, shadow * uShadow * 0.45 * (1.0 - uTransparency));',
     '    }',
     '    return;',
     '  }',
     '  if (!hit) {',
-    '    col = base * (1.0 - shadow * uShadow * 0.45);',
+    '    col = base * (1.0 - shadow * uShadow * 0.45 * (1.0 - uTransparency));',
     '  }',
     '  gl_FragColor = vec4(col, 1.0);',
     '}'
@@ -437,7 +442,7 @@
     [
       'uRes', 'uBg', 'uBgAspect', 'uScrim', 'uCount', 'uPanes', 'uRadii',
       'uBezel', 'uThickness', 'uIOR', 'uBlur', 'uSpecular', 'uTint', 'uShadow',
-      'uMinLum', 'uMaxLum', 'uFront'
+      'uMinLum', 'uMaxLum', 'uFront', 'uTransparency'
     ].forEach(function (name) {
       u[name] = g.getUniformLocation(prog, name);
     });
@@ -635,8 +640,12 @@
   }
 
   function draw(st, data) {
-    var vw = window.innerWidth;
-    var vh = window.innerHeight;
+    // Koordinat pane dihitung relatif terhadap kotak kanvas itu sendiri, bukan
+    // window.innerWidth, supaya kaca selalu tepat di atas elemennya walau ada
+    // scrollbar klasik atau lebar viewport yang berbeda dari innerWidth.
+    var cr = st.canvas.getBoundingClientRect();
+    var vw = cr.width || window.innerWidth;
+    var vh = cr.height || window.innerHeight;
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var cw = Math.max(1, Math.round(vw * dpr));
     var ch = Math.max(1, Math.round(vh * dpr));
@@ -658,8 +667,13 @@
     g.uniform2f(u.uRes, vw, vh);
     g.uniform1f(u.uBgAspect, bgAspect);
     g.uniform4f(u.uScrim, scrim[0], scrim[1], scrim[2], scrim[3]);
+    var panes = new Float32Array(data.panes);
+    for (var i = 0; i < panes.length; i += 4) {
+      panes[i] -= cr.left;
+      panes[i + 1] -= cr.top;
+    }
     g.uniform1i(u.uCount, countReal(data.panes));
-    g.uniform4fv(u.uPanes, new Float32Array(data.panes));
+    g.uniform4fv(u.uPanes, panes);
     g.uniform1fv(u.uRadii, new Float32Array(data.radii));
     g.uniform1f(u.uBezel, LOOK.bezel);
     g.uniform1f(u.uThickness, LOOK.thickness);
@@ -668,6 +682,7 @@
     g.uniform1f(u.uSpecular, LOOK.specular);
     g.uniform1f(u.uTint, LOOK.tint);
     g.uniform1f(u.uShadow, LOOK.shadow);
+    g.uniform1f(u.uTransparency, LOOK.transparency || 0);
     g.uniform1f(u.uMinLum, lastTheme === 'dark' ? 0.0 : MIN_LUM_LIGHT);
     g.uniform1f(u.uMaxLum, lastTheme === 'dark' ? MAX_LUM_DARK : 0.0);
     g.uniform1f(u.uFront, st.front ? 1.0 : 0.0);
@@ -701,8 +716,10 @@
     }
 
     var data = collectPanes();
+    var rect = back ? back.canvas.getBoundingClientRect() : null;
     var sig = [
       window.innerWidth, window.innerHeight,
+      rect ? [rect.left, rect.top, rect.width, rect.height].join(',') : '',
       scrim.join(','),
       data.back.panes.map(function (v) { return Math.round(v * 2) / 2; }).join(','),
       data.front.panes.map(function (v) { return Math.round(v * 2) / 2; }).join(',')
@@ -714,11 +731,37 @@
     render(data);
   }
 
+  // Panel ditempatkan tepat di bawah tombol kontrol, tepi kanannya sejajar.
+  function positionPanel() {
+    if (!panelEl || !toggleBtn) return;
+    var r = toggleBtn.getBoundingClientRect();
+    if (!r.width && !r.height) return;
+    var vw = document.documentElement.clientWidth || window.innerWidth;
+    var top = Math.round(r.bottom + 8);
+    var right = Math.max(8, Math.round(vw - r.right));
+    var bottom = window.innerHeight - 16;
+    var tabbar = document.getElementById('tabbar');
+    if (tabbar) {
+      var cs = getComputedStyle(tabbar);
+      if (cs.display !== 'none') {
+        var tr = tabbar.getBoundingClientRect();
+        if (tr.height > 0) bottom = Math.min(bottom, tr.top - 10);
+      }
+    }
+    panelEl.style.top = top + 'px';
+    panelEl.style.right = right + 'px';
+    panelEl.style.maxHeight = Math.max(180, bottom - top) + 'px';
+  }
+
   function togglePanel(open) {
     if (!panelEl || !toggleBtn) return;
     var show = typeof open === 'boolean' ? open : panelEl.classList.contains('hidden');
     panelEl.classList.toggle('hidden', !show);
     toggleBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
+    if (show) {
+      positionPanel();
+      dirty = true;
+    }
   }
 
   function syncLabel(sp) {
@@ -730,7 +773,7 @@
     SPEC.forEach(function (sp) {
       var el = document.getElementById('glass-' + sp.key);
       if (!el) return;
-      el.value = String(sp.key === 'tint' ? LOOK.tint * 100 : LOOK[sp.key]);
+      el.value = String(sp.key === 'tint' || sp.key === 'transparency' ? LOOK[sp.key] * 100 : LOOK[sp.key]);
       syncLabel(sp);
     });
   }
@@ -810,7 +853,7 @@
       var el = document.getElementById('glass-' + sp.key);
       el.addEventListener('input', function () {
         var raw = parseFloat(el.value);
-        LOOK[sp.key] = sp.key === 'tint' ? raw / 100 : raw;
+        LOOK[sp.key] = sp.key === 'tint' || sp.key === 'transparency' ? raw / 100 : raw;
         syncLabel(sp);
         saveLook();
         syncCssFromLook();
@@ -865,6 +908,10 @@
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && panelEl && !panelEl.classList.contains('hidden')) togglePanel(false);
+    });
+    window.addEventListener('resize', function () {
+      if (panelEl && !panelEl.classList.contains('hidden')) positionPanel();
+      dirty = true;
     });
     syncSliders();
     syncCssFromLook();

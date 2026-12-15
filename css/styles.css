@@ -848,6 +848,8 @@ body.is-syncing::before {
   justify-content: space-between;
   gap: var(--s-4);
   padding: 10px var(--s-6);
+  /* Sejajarkan jam dan tombol kontrol dengan tepi kolom konten (.view). */
+  padding-inline: max(var(--s-6), calc((100% - var(--measure)) / 2 + var(--s-6)));
   background: transparent;
 }
 
