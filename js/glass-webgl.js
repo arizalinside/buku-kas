@@ -58,7 +58,8 @@
     tint: 0.08,
     transparency: 0,
     shadow: 0.5,
-    dim: false
+    dim: false,
+    textColor: null
   };
   var LOOK = {};
   // v2: kunci penyimpanan nilai kontrol; nilai lama v1 diabaikan supaya
@@ -74,11 +75,40 @@
     if (cssProps.indexOf(name) === -1) cssProps.push(name);
   }
 
+  function removeCssVar(name) {
+    document.documentElement.style.removeProperty(name);
+    var i = cssProps.indexOf(name);
+    if (i !== -1) cssProps.splice(i, 1);
+  }
+
   function clearCssVars() {
     cssProps.forEach(function (n) {
       document.documentElement.style.removeProperty(n);
     });
     cssProps = [];
+  }
+
+  function hexToRgb(hex) {
+    var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(hex || ''));
+    if (!m) return [0, 0, 0];
+    return [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)];
+  }
+
+  // Warna teks pilihan pengguna: menimpa token --ink, --ink-soft, --ink-muted
+  // di seluruh halaman. Bila null, teks kembali memakai palet tema.
+  function applyTextColor() {
+    if (LOOK.textColor) {
+      var c = hexToRgb(LOOK.textColor);
+      setCssVar('--ink', '#' + c.map(function (v) {
+        return ('0' + Math.max(0, Math.min(255, v)).toString(16)).slice(-2);
+      }).join(''));
+      setCssVar('--ink-soft', 'rgba(' + c.join(',') + ',0.86)');
+      setCssVar('--ink-muted', 'rgba(' + c.join(',') + ',0.74)');
+    } else {
+      removeCssVar('--ink');
+      removeCssVar('--ink-soft');
+      removeCssVar('--ink-muted');
+    }
   }
 
   // Menerapkan nilai kontrol ke semua permukaan kaca CSS (sidebar, tab bar,
@@ -162,6 +192,8 @@
       setCssVar('--glass-shadow',
         '0 0 0 0.5px rgba(0,0,0,' + (0.35 * sh).toFixed(3) + '), 0 ' + Math.round(16 + (spread - 6)) + 'px ' + Math.round(40 + glow) + 'px -20px rgba(0,0,0,' + (0.65 * sh).toFixed(3) + ')');
     }
+
+    applyTextColor();
   }
 
   // Rentang tiap slider diambil dari webgl.html di repo itu.
@@ -199,6 +231,9 @@
         }
       });
       if (typeof saved.dim === 'boolean') LOOK.dim = saved.dim;
+      if (typeof saved.textColor === 'string' && /^#[0-9a-f]{6}$/i.test(saved.textColor)) {
+        LOOK.textColor = saved.textColor;
+      }
     } catch (e) {
       /* penyimpanan diblokir: pakai default */
     }
@@ -739,6 +774,7 @@
       lastTheme = theme;
       scrim = parseRGBA(getComputedStyle(document.body, '::after').backgroundColor);
       if (panelEl) syncCssFromLook();
+      if (panelEl) syncTextColorUI();
       dirty = true;
     }
 
@@ -787,6 +823,23 @@
     panelEl.style.top = top + 'px';
     panelEl.style.right = right + 'px';
     panelEl.style.maxHeight = Math.max(180, bottom - top) + 'px';
+  }
+
+  function inkHexFromComputed() {
+    var c = getComputedStyle(document.body).color || '';
+    var m = c.match(/rgba?\(([^)]+)\)/);
+    if (!m) return '#000000';
+    var p = m[1].split(',').map(function (v) { return Math.round(parseFloat(v) || 0); });
+    return '#' + p.slice(0, 3).map(function (v) {
+      return ('0' + Math.max(0, Math.min(255, v)).toString(16)).slice(-2);
+    }).join('');
+  }
+
+  function syncTextColorUI() {
+    var input = document.getElementById('glass-ink');
+    var autoBtn = document.getElementById('glass-ink-auto');
+    if (input) input.value = LOOK.textColor || inkHexFromComputed();
+    if (autoBtn) autoBtn.classList.toggle('is-active', !LOOK.textColor);
   }
 
   function togglePanel(open) {
@@ -863,6 +916,11 @@
         '</label>';
     });
     html +=
+      '<div class="glass-row glass-color-row">' +
+      '<span class="glass-row-head"><span>Warna teks</span>' +
+      '<button type="button" class="glass-link-btn" id="glass-ink-auto">Otomatis</button></span>' +
+      '<input type="color" id="glass-ink" aria-label="Warna teks" />' +
+      '</div>' +
       '<div class="glass-group-title">Latar</div>' +
       '<label class="glass-check">' +
       '<input type="checkbox" id="glass-dim" />' +
@@ -937,6 +995,26 @@
     markActiveThumb(currentBg);
     if (/^https?:/i.test(currentBg)) bgUrlEl.value = currentBg;
 
+    var inkEl = document.getElementById('glass-ink');
+    var inkAuto = document.getElementById('glass-ink-auto');
+    if (inkEl) {
+      inkEl.addEventListener('input', function () {
+        LOOK.textColor = /^#[0-9a-f]{6}$/i.test(inkEl.value) ? inkEl.value : null;
+        applyTextColor();
+        saveLook();
+        syncTextColorUI();
+      });
+    }
+    if (inkAuto) {
+      inkAuto.addEventListener('click', function () {
+        LOOK.textColor = null;
+        applyTextColor();
+        saveLook();
+        syncTextColorUI();
+      });
+    }
+    syncTextColorUI();
+
     var dimEl = document.getElementById('glass-dim');
     dimEl.checked = !!LOOK.dim;
     dimEl.addEventListener('change', function () {
@@ -955,6 +1033,7 @@
       saveLook();
       syncSliders();
       syncCssFromLook();
+      syncTextColorUI();
       applyDim();
     });
     document.addEventListener('keydown', function (e) {

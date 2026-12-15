@@ -637,6 +637,46 @@ body .topbar.is-scrolled .glass-toggle {
   border-top: 0.5px solid var(--rule);
 }
 
+.glass-color-row {
+  padding-bottom: 8px;
+}
+
+.glass-link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--leaf);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.glass-link-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+  border-radius: 6px;
+}
+
+.glass-color-row input[type='color'] {
+  width: 100%;
+  height: 32px;
+  padding: 2px;
+  border: 1px solid var(--glass-card-border);
+  border-radius: 10px;
+  background-color: var(--glass-control);
+  cursor: pointer;
+}
+
+.glass-color-row input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.glass-color-row input[type='color']::-webkit-color-swatch {
+  border: 0;
+  border-radius: 7px;
+}
+
 .glass-check {
   display: flex;
   align-items: center;
